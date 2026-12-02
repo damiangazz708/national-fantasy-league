@@ -14,7 +14,7 @@ const headshots = {
   'Anthony Peschell': '/Managers/Anthony.png',
   'Damian Gazzaneo': '/Managers/Damian.png',
   'Dylan Supan': '/Managers/Dylan.png',
-  'Isaiah Wyatt': '/Managers/Isaiah.png'
+  'Isaiah Wyatt': '/Managers/Isaiah.png',
   'Lorenzo Espinal': '/Managers/Lorenzo.png',
 };
 const navigation=['Home','Standings','Matchups','Records','Rivalries','Teams','Champions','League History'];
