@@ -1,22 +1,1298 @@
-"use client";
-import {useMemo,useState} from 'react';
-import league from '../data/league.json';
-import ManagerDirectory from './components/ManagerDirectory';
-import {useEffect} from 'react';
-const nav=['Home','Standings','Matchups','Records','Rivalries','Teams','Champions','League History'];
-const fmt=x=>(Number(x)||0).toFixed(2);const pct=x=>`${(x*100).toFixed(1)}%`;
-const teamNames=league.teams.map(t=>t.name);
-function computeStats(season){const r={};for(const t of league.teams)r[t.name]={name:t.name,manager:t.manager,w:0,l:0,t:0,pf:0,pa:0,g:0};for(const m of league.matchups.filter(m=>season==='All'||m.season===Number(season))){let a=r[m.home],b=r[m.away];a.g++;b.g++;a.pf+=m.homeScore;b.pf+=m.awayScore;a.pa+=m.awayScore;b.pa+=m.homeScore;if(m.homeScore>m.awayScore){a.w++;b.l++}else if(m.homeScore<m.awayScore){b.w++;a.l++}else{a.t++;b.t++}}for(const b of league.byes.filter(b=>season==='All'||b.season===Number(season)))r[b.team].pf+=b.score;return Object.values(r).filter(x=>x.g||x.pf).map(x=>({...x,winPct:x.g?(x.w+x.t/2)/x.g:0,diff:x.pf-x.pa})).sort((a,b)=>b.winPct-a.winPct||b.w-a.w||b.pf-a.pf)}
-function Table({heads,rows}){return <div className="table-wrap"><table><thead><tr>{heads.map((h,i)=><th key={i}>{h}</th>)}</tr></thead><tbody>{rows.map((r,i)=><tr key={i}>{r.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody></table></div>}
-function StandingsTable({season,limit=99}){const arr=computeStats(season).filter(x=>season!=='All'||x.name!=='Michigan Mooncrickets').slice(0,limit);return <Table heads={['#','Franchise','W–L','Win %','PF','PA','+/-']} rows={arr.map((x,i)=>[i+1,<span className="strong">{x.name}</span>,`${x.w}–${x.l}`,pct(x.winPct),fmt(x.pf),fmt(x.pa),<span className={x.diff>=0?'positive':'negative'}>{x.diff>=0?'+':''}{fmt(x.diff)}</span>])}/>}
-const bySeason=(games,season)=>games.filter(m=>season==='All'||m.season===Number(season));
-export default function Home(){const [page,setPage]=useState('Home');const [season,setSeason]=useState('2026');const [week,setWeek]=useState('All');const [first,setFirst]=useState('Portland Predators');const [second,setSecond]=useState('Tampa Torta Pounders');const [expanded,setExpanded]=useState(null);useEffect(()=>{const view=new URLSearchParams(window.location.search).get('view');if(view && nav.includes(view))setPage(view);},[]);const allStats=useMemo(()=>computeStats('All'),[]);const games=league.matchups;const perf=games.flatMap(g=>[{team:g.home,opponent:g.away,score:g.homeScore,season:g.season,week:g.week},{team:g.away,opponent:g.home,score:g.awayScore,season:g.season,week:g.week}]);const max=[...perf].sort((a,b)=>b.score-a.score)[0];const currentGames=bySeason(games,season).filter(g=>week==='All'||g.week===Number(week)).sort((a,b)=>b.season-a.season||b.week-a.week);const head=games.filter(g=>(g.home===first&&g.away===second)||(g.home===second&&g.away===first));const firstWins=head.filter(g=>g.home===first?g.homeScore>g.awayScore:g.awayScore>g.homeScore).length;const records=[{label:'Highest single-week score',value:fmt(max.score),detail:`${max.team} · ${max.season} Week ${max.week}`},{label:'Biggest blowout',value:fmt(Math.max(...games.map(g=>Math.abs(g.homeScore-g.awayScore)))),detail:(()=>{const g=[...games].sort((a,b)=>Math.abs(b.homeScore-b.awayScore)-Math.abs(a.homeScore-a.awayScore))[0];return `${g.homeScore>g.awayScore?g.home:g.away} · ${g.season} Week ${g.week}`})()},{label:'Closest game',value:fmt(Math.min(...games.map(g=>Math.abs(g.homeScore-g.awayScore)))),detail:(()=>{const g=[...games].sort((a,b)=>Math.abs(a.homeScore-a.awayScore)-Math.abs(b.homeScore-b.awayScore))[0];return `${g.home} vs ${g.away} · ${g.season} W${g.week}`})()},{label:'Most regular-season wins',value:allStats[0].w,detail:allStats[0].name}];function go(p){setPage(p);window.scrollTo({top:0,behavior:'smooth'})}return <><header className="site-header"><div className="masthead shell"><img src="/nfl-logo.png" alt="National Fantasy League logo" style={{width:58,height:58,objectFit:"contain",flexShrink:0}}/><div><div className="brand-title">NATIONAL FANTASY LEAGUE</div><div className="brand-sub">OFFICIAL LEAGUE ARCHIVE · EST. 2025</div></div><span className="header-pill">2026 SEASON</span></div><nav className="nav shell" aria-label="Main navigation">{nav.map(n=><button key={n} className={page===n?'active':''} onClick={()=>go(n)}>{n}</button>)}</nav></header><main className="shell content"><div className="eyebrow">NATIONAL FANTASY LEAGUE / {page.toUpperCase()}</div><h1>{page==='Home'?'The League Headquarters':page}</h1><p className="subtitle">{page==='Home'?'Every matchup matters. Every season lives forever.':page==='Rivalries'?'Settle the debate with every head-to-head result since 2025.':'The official archive of the National Fantasy League, established in 2025.'}</p>
-{page==='Home'&&<><section className="metrics"><div className="metric"><small>SEASONS ARCHIVED</small><b>02</b><span>Since 2025</span></div><div className="metric"><small>DEFENDING CHAMPION</small><b className="smaller">Tampa Torta Pounders</b><span>Dylan Supan · 2025</span></div><div className="metric"><small>REGULAR-SEASON GAMES</small><b>{games.length}</b><span>2025–2026</span></div><div className="metric"><small>WEEKLY SCORING RECORD</small><b>{fmt(max.score)}</b><span>{max.team}</span></div></section><section className="double"><div className="panel"><div className="panel-heading"><h2>2026 Standings</h2><button className="inline-link" onClick={()=>{setSeason('2026');go('Standings')}}>Full standings →</button></div><StandingsTable season="2026" limit={6}/></div><div className="panel"><div className="panel-heading"><h2>All-Time Standings</h2><button className="inline-link" onClick={()=>{setSeason('All');go('Standings')}}>View all →</button></div><StandingsTable season="All" limit={6}/></div></section><section className="double"><div className="panel spotlight"><div className="eyebrow">CHAMPIONSHIP SPOTLIGHT</div><h2>2025 Inaugural Champions</h2><div className="trophy">🏆</div><h3>Tampa Torta Pounders</h3><p>Dylan Supan</p><div className="scorebig">111.04 <span>–</span> 104.30</div><p>Defeated Michigan Mooncrickets · Title Game</p><button className="action" onClick={()=>go('Champions')}>View Championship History</button></div><div className="panel"><div className="panel-heading"><h2>League Record Spotlight</h2><button className="inline-link" onClick={()=>go('Records')}>Record book →</button></div><div className="record-highlight">{fmt(max.score)}</div><h3>Highest Single-Week Score</h3><p>{max.team} · Week {max.week}, {max.season}</p><hr/><h3>Recent Results</h3>{games.filter(g=>g.season===2026&&g.week===Math.max(...games.filter(m=>m.season===2026).map(m=>m.week))).slice(0,3).map((g,i)=><div className="mini-game" key={i}><span>{g.home}<br/><b>{fmt(g.homeScore)}</b></span><span className="muted">FINAL</span><span>{g.away}<br/><b>{fmt(g.awayScore)}</b></span></div>)}</div></section></>}
-{page==='Standings'&&<div className="panel"><div className="panel-heading"><h2>Regular-Season Standings</h2><select value={season} onChange={e=>setSeason(e.target.value)}><option value="All">All Time</option><option value="2026">2026</option><option value="2025">2025</option></select></div><StandingsTable season={season}/><p className="footnote">Points For includes recorded bye-week scores. Bye weeks do not count as wins or losses. Postseason games are excluded.</p></div>}
-{page==='Matchups'&&<><div className="filters"><label>Season<select value={season} onChange={e=>{setSeason(e.target.value);setWeek('All')}}><option value="All">All Seasons</option><option>2026</option><option>2025</option></select></label><label>Week<select value={week} onChange={e=>setWeek(e.target.value)}><option value="All">All Weeks</option>{Array.from({length:14},(_,i)=><option key={i+1}>{i+1}</option>)}</select></label><span className="muted">{currentGames.length} results</span></div><div className="game-grid">{currentGames.map((g,i)=><div className="game" key={i}><small>{g.season} · WEEK {g.week} · FINAL</small>{[[g.home,g.homeScore,g.homeScore>g.awayScore],[g.away,g.awayScore,g.awayScore>g.homeScore]].map(([name,score,w],j)=><div className={'game-row '+(w?'game-winner':'')} key={j}><span>{name}</span><b>{fmt(score)}</b></div>)}</div>)}</div></>}
-{page==='Records'&&<><div className="record-grid">{records.map((r,i)=><div className="metric" key={i}><small>{r.label.toUpperCase()}</small><b>{r.value}</b><span>{r.detail}</span></div>)}</div><div className="panel"><h2>Top 15 Regular-Season Weekly Scores</h2><Table heads={['#','Franchise','Points','Opponent','Season','Week']} rows={[...perf].sort((a,b)=>b.score-a.score).slice(0,15).map((x,i)=>[i+1,x.team,<b>{fmt(x.score)}</b>,x.opponent,x.season,x.week])}/></div></>}
-{page==='Rivalries'&&<><div className="filters"><label>Franchise A<select value={first} onChange={e=>setFirst(e.target.value)}>{teamNames.filter(n=>n!==second).map(n=><option key={n}>{n}</option>)}</select></label><label>Franchise B<select value={second} onChange={e=>setSecond(e.target.value)}>{teamNames.filter(n=>n!==first).map(n=><option key={n}>{n}</option>)}</select></label></div><div className="rivalry-count"><div><small>{first}</small><strong>{firstWins}</strong><span>Wins</span></div><div className="versus">VS <span>{head.length} MEETINGS</span></div><div><small>{second}</small><strong>{head.length-firstWins}</strong><span>Wins</span></div></div><div className="panel"><h2>Head-to-Head History</h2><Table heads={['Season','Week','Franchise A','Score','Franchise B','Score']} rows={head.map(g=>[g.season,g.week,g.home,fmt(g.homeScore),g.away,fmt(g.awayScore)])}/>{!head.length&&<p>No historical meetings found.</p>}</div></>}
-{page==='Teams'&&<ManagerDirectory/>}
-{page==='Champions'&&<><div className="champion-banner"><div className="eyebrow">2025 INAUGURAL CHAMPION</div><div className="champion-icon">🏆</div><h2>Tampa Torta Pounders</h2><p>Managed by Dylan Supan</p><div className="champion-score">111.04 <span>–</span> 104.30</div><p>Defeated Michigan Mooncrickets by 6.74 points</p></div><div className="panel"><h2>2025 Playoff Results</h2><Table heads={['Round','Winner','Score','Opponent','Score']} rows={league.playoffs.map(g=>[g.round,g.homeScore>g.awayScore?g.home:g.away,fmt(Math.max(g.homeScore,g.awayScore)),g.homeScore<g.awayScore?g.home:g.away,fmt(Math.min(g.homeScore,g.awayScore))])}/><p className="footnote">Michigan Mooncrickets and Alabama Windchimes received first-round byes.</p></div></>}
-{page==='League History'&&<div className="timeline">{[{year:2025,title:'The Inaugural Season',body:'Ten original franchises across East and West divisions. Michigan Mooncrickets went 11–3, but Tampa Torta Pounders won the first league championship.'},{year:2026,title:'The League Expands and Changes',body:"PUTNUM’S PEACOCK’S joined. Michigan Mooncrickets departed and New Jersey Knuckledraggers became inactive. Nine teams compete in Year Two."},{year:2027,title:'The Next Chapter',body:'New Jersey Knuckledraggers are expected to return. Future league events are not yet final.',planned:true}].map(x=><div className="timeline-item" key={x.year}><div className="timeline-year">{x.year}</div><div className="panel"><h2>{x.title} {x.planned&&<span className="planned">Planned</span>}</h2><p>{x.body}</p></div></div>)}</div>}
-</main><footer className="footer">NATIONAL FANTASY LEAGUE · EST. 2025 · HISTORICAL STATISTICS THROUGH WEEK 12 OF 2026</footer></>}
+{
+  "league": {
+    "name": "National Fantasy League",
+    "established": 2025,
+    "espnLeagueId": "1367701078"
+  },
+  "teams": [
+    {
+      "id": "por",
+      "name": "Portland Predators",
+      "manager": "Damian Gazzaneo",
+      "division2025": "West",
+      "division2026": "West",
+      "status": "Active",
+      "firstSeason": 2025
+    },
+    {
+      "id": "ttp",
+      "name": "Tampa Torta Pounders",
+      "manager": "Dylan Supan",
+      "division2025": "West",
+      "division2026": "West",
+      "status": "Active",
+      "firstSeason": 2025
+    },
+    {
+      "id": "jcj",
+      "name": "Jersey City Jigaboos",
+      "manager": "Holden Axelrod",
+      "division2025": "East",
+      "division2026": "East",
+      "status": "Active",
+      "firstSeason": 2025
+    },
+    {
+      "id": "pal",
+      "name": "Palestinian Cities",
+      "manager": "Isaiah Wyatt",
+      "division2025": "East",
+      "division2026": "East",
+      "status": "Active",
+      "firstSeason": 2025
+    },
+    {
+      "id": "ala",
+      "name": "Alabama Windchimes",
+      "manager": "Dontae Salvatore",
+      "division2025": "East",
+      "division2026": "East",
+      "status": "Active",
+      "firstSeason": 2025
+    },
+    {
+      "id": "pen",
+      "name": "Pennsylvania Penny Pinchers",
+      "manager": "Ayman Mohammed",
+      "division2025": "East",
+      "division2026": "East",
+      "status": "Active",
+      "firstSeason": 2025
+    },
+    {
+      "id": "sss",
+      "name": "Southside scratch and sniff",
+      "manager": "Jake Romano",
+      "division2025": "West",
+      "division2026": "West",
+      "status": "Active",
+      "firstSeason": 2025
+    },
+    {
+      "id": "bag",
+      "name": "Baghdad Bombers",
+      "manager": "Anthony Peschell",
+      "division2025": "West",
+      "division2026": "West",
+      "status": "Active",
+      "firstSeason": 2025
+    },
+    {
+      "id": "mic",
+      "name": "Michigan Mooncrickets",
+      "manager": "Lorenzo Espinal",
+      "division2025": "West",
+      "division2026": null,
+      "status": "Departed",
+      "firstSeason": 2025
+    },
+    {
+      "id": "njk",
+      "name": "New Jersey Knuckledraggers",
+      "manager": "Joe Hawkins",
+      "division2025": "East",
+      "division2026": null,
+      "status": "Returning 2027",
+      "firstSeason": 2025
+    },
+    {
+      "id": "pea",
+      "name": "PUTNUM'S PEACOCK'S",
+      "manager": "Jaeson Puleo",
+      "division2025": null,
+      "division2026": "East",
+      "status": "Active",
+      "firstSeason": 2026
+    }
+  ],
+  "matchups": [
+    {
+      "season": 2025,
+      "week": 1,
+      "home": "Tampa Torta Pounders",
+      "away": "Portland Predators",
+      "homeScore": 88.82,
+      "awayScore": 72.02,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 1,
+      "home": "Jersey City Jigaboos",
+      "away": "New Jersey Knuckledraggers",
+      "homeScore": 124.36,
+      "awayScore": 104.4,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 1,
+      "home": "Palestinian Cities",
+      "away": "Michigan Mooncrickets",
+      "homeScore": 95.32,
+      "awayScore": 126.92,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 1,
+      "home": "Southside scratch and sniff",
+      "away": "Baghdad Bombers",
+      "homeScore": 101.86,
+      "awayScore": 97.58,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 1,
+      "home": "Pennsylvania Penny Pinchers",
+      "away": "Alabama Windchimes",
+      "homeScore": 115.68,
+      "awayScore": 136.62,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 2,
+      "home": "Portland Predators",
+      "away": "Southside scratch and sniff",
+      "homeScore": 83.68,
+      "awayScore": 133.6,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 2,
+      "home": "Tampa Torta Pounders",
+      "away": "Jersey City Jigaboos",
+      "homeScore": 116.6,
+      "awayScore": 105.42,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 2,
+      "home": "New Jersey Knuckledraggers",
+      "away": "Palestinian Cities",
+      "homeScore": 109.88,
+      "awayScore": 114.64,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 2,
+      "home": "Michigan Mooncrickets",
+      "away": "Pennsylvania Penny Pinchers",
+      "homeScore": 132.1,
+      "awayScore": 116.04,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 2,
+      "home": "Baghdad Bombers",
+      "away": "Alabama Windchimes",
+      "homeScore": 93.7,
+      "awayScore": 147.28,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 3,
+      "home": "Alabama Windchimes",
+      "away": "Portland Predators",
+      "homeScore": 119.66,
+      "awayScore": 107.64,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 3,
+      "home": "Jersey City Jigaboos",
+      "away": "Palestinian Cities",
+      "homeScore": 105.12,
+      "awayScore": 109.1,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 3,
+      "home": "Southside scratch and sniff",
+      "away": "Tampa Torta Pounders",
+      "homeScore": 103.72,
+      "awayScore": 119.82,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 3,
+      "home": "Pennsylvania Penny Pinchers",
+      "away": "New Jersey Knuckledraggers",
+      "homeScore": 123.34,
+      "awayScore": 91.52,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 3,
+      "home": "Baghdad Bombers",
+      "away": "Michigan Mooncrickets",
+      "homeScore": 145.02,
+      "awayScore": 105.28,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 4,
+      "home": "Portland Predators",
+      "away": "Michigan Mooncrickets",
+      "homeScore": 118.54,
+      "awayScore": 150.12,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 4,
+      "home": "Southside scratch and sniff",
+      "away": "Jersey City Jigaboos",
+      "homeScore": 79.98,
+      "awayScore": 158.56,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 4,
+      "home": "Palestinian Cities",
+      "away": "Pennsylvania Penny Pinchers",
+      "homeScore": 138.42,
+      "awayScore": 142.6,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 4,
+      "home": "Tampa Torta Pounders",
+      "away": "Alabama Windchimes",
+      "homeScore": 138.72,
+      "awayScore": 119.2,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 4,
+      "home": "New Jersey Knuckledraggers",
+      "away": "Baghdad Bombers",
+      "homeScore": 94.98,
+      "awayScore": 100.06,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 5,
+      "home": "Portland Predators",
+      "away": "New Jersey Knuckledraggers",
+      "homeScore": 140.72,
+      "awayScore": 141.78,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 5,
+      "home": "Jersey City Jigaboos",
+      "away": "Pennsylvania Penny Pinchers",
+      "homeScore": 114.22,
+      "awayScore": 122.62,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 5,
+      "home": "Alabama Windchimes",
+      "away": "Southside scratch and sniff",
+      "homeScore": 170.92,
+      "awayScore": 143.16,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 5,
+      "home": "Baghdad Bombers",
+      "away": "Palestinian Cities",
+      "homeScore": 123.08,
+      "awayScore": 115.14,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 5,
+      "home": "Michigan Mooncrickets",
+      "away": "Tampa Torta Pounders",
+      "homeScore": 111.44,
+      "awayScore": 108.82,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 6,
+      "home": "Palestinian Cities",
+      "away": "Portland Predators",
+      "homeScore": 173.08,
+      "awayScore": 96.86,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 6,
+      "home": "Alabama Windchimes",
+      "away": "Jersey City Jigaboos",
+      "homeScore": 141.38,
+      "awayScore": 107.8,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 6,
+      "home": "Pennsylvania Penny Pinchers",
+      "away": "Baghdad Bombers",
+      "homeScore": 105.22,
+      "awayScore": 93.34,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 6,
+      "home": "Southside scratch and sniff",
+      "away": "Michigan Mooncrickets",
+      "homeScore": 87.94,
+      "awayScore": 98.34,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 6,
+      "home": "Tampa Torta Pounders",
+      "away": "New Jersey Knuckledraggers",
+      "homeScore": 125.74,
+      "awayScore": 85.04,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 7,
+      "home": "Portland Predators",
+      "away": "Pennsylvania Penny Pinchers",
+      "homeScore": 115.54,
+      "awayScore": 95.14,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 7,
+      "home": "Jersey City Jigaboos",
+      "away": "Baghdad Bombers",
+      "homeScore": 111.16,
+      "awayScore": 91.32,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 7,
+      "home": "Michigan Mooncrickets",
+      "away": "Alabama Windchimes",
+      "homeScore": 81.24,
+      "awayScore": 192.94,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 7,
+      "home": "New Jersey Knuckledraggers",
+      "away": "Southside scratch and sniff",
+      "homeScore": 130.66,
+      "awayScore": 120.28,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 7,
+      "home": "Tampa Torta Pounders",
+      "away": "Palestinian Cities",
+      "homeScore": 151.38,
+      "awayScore": 94.7,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 8,
+      "home": "Baghdad Bombers",
+      "away": "Portland Predators",
+      "homeScore": 89.58,
+      "awayScore": 119.78,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 8,
+      "home": "Michigan Mooncrickets",
+      "away": "Jersey City Jigaboos",
+      "homeScore": 143.92,
+      "awayScore": 140.82,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 8,
+      "home": "Alabama Windchimes",
+      "away": "New Jersey Knuckledraggers",
+      "homeScore": 135.46,
+      "awayScore": 81.72,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 8,
+      "home": "Pennsylvania Penny Pinchers",
+      "away": "Tampa Torta Pounders",
+      "homeScore": 80.36,
+      "awayScore": 75.98,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 8,
+      "home": "Southside scratch and sniff",
+      "away": "Palestinian Cities",
+      "homeScore": 117.56,
+      "awayScore": 120.78,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 9,
+      "home": "Jersey City Jigaboos",
+      "away": "Portland Predators",
+      "homeScore": 118.32,
+      "awayScore": 102.32,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 9,
+      "home": "New Jersey Knuckledraggers",
+      "away": "Michigan Mooncrickets",
+      "homeScore": 77.5,
+      "awayScore": 136.42,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 9,
+      "home": "Tampa Torta Pounders",
+      "away": "Baghdad Bombers",
+      "homeScore": 127.06,
+      "awayScore": 98.38,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 9,
+      "home": "Palestinian Cities",
+      "away": "Alabama Windchimes",
+      "homeScore": 164.28,
+      "awayScore": 100.0,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 9,
+      "home": "Southside scratch and sniff",
+      "away": "Pennsylvania Penny Pinchers",
+      "homeScore": 115.06,
+      "awayScore": 132.34,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 10,
+      "home": "Portland Predators",
+      "away": "Tampa Torta Pounders",
+      "homeScore": 116.2,
+      "awayScore": 146.4,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 10,
+      "home": "New Jersey Knuckledraggers",
+      "away": "Jersey City Jigaboos",
+      "homeScore": 101.5,
+      "awayScore": 98.24,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 10,
+      "home": "Michigan Mooncrickets",
+      "away": "Palestinian Cities",
+      "homeScore": 111.68,
+      "awayScore": 107.8,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 10,
+      "home": "Baghdad Bombers",
+      "away": "Southside scratch and sniff",
+      "homeScore": 108.4,
+      "awayScore": 135.34,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 10,
+      "home": "Alabama Windchimes",
+      "away": "Pennsylvania Penny Pinchers",
+      "homeScore": 122.12,
+      "awayScore": 123.12,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 11,
+      "home": "Southside scratch and sniff",
+      "away": "Portland Predators",
+      "homeScore": 94.82,
+      "awayScore": 130.3,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 11,
+      "home": "Jersey City Jigaboos",
+      "away": "Tampa Torta Pounders",
+      "homeScore": 111.38,
+      "awayScore": 112.24,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 11,
+      "home": "Palestinian Cities",
+      "away": "New Jersey Knuckledraggers",
+      "homeScore": 105.44,
+      "awayScore": 95.52,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 11,
+      "home": "Pennsylvania Penny Pinchers",
+      "away": "Michigan Mooncrickets",
+      "homeScore": 75.5,
+      "awayScore": 122.44,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 11,
+      "home": "Alabama Windchimes",
+      "away": "Baghdad Bombers",
+      "homeScore": 125.34,
+      "awayScore": 84.32,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 12,
+      "home": "Portland Predators",
+      "away": "Alabama Windchimes",
+      "homeScore": 124.36,
+      "awayScore": 94.38,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 12,
+      "home": "Palestinian Cities",
+      "away": "Jersey City Jigaboos",
+      "homeScore": 111.56,
+      "awayScore": 96.42,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 12,
+      "home": "Tampa Torta Pounders",
+      "away": "Southside scratch and sniff",
+      "homeScore": 149.36,
+      "awayScore": 85.22,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 12,
+      "home": "New Jersey Knuckledraggers",
+      "away": "Pennsylvania Penny Pinchers",
+      "homeScore": 91.56,
+      "awayScore": 83.92,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 12,
+      "home": "Michigan Mooncrickets",
+      "away": "Baghdad Bombers",
+      "homeScore": 130.98,
+      "awayScore": 119.44,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 13,
+      "home": "Michigan Mooncrickets",
+      "away": "Portland Predators",
+      "homeScore": 103.84,
+      "awayScore": 96.34,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 13,
+      "home": "Jersey City Jigaboos",
+      "away": "Southside scratch and sniff",
+      "homeScore": 89.92,
+      "awayScore": 101.64,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 13,
+      "home": "Pennsylvania Penny Pinchers",
+      "away": "Palestinian Cities",
+      "homeScore": 142.12,
+      "awayScore": 121.34,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 13,
+      "home": "Alabama Windchimes",
+      "away": "Tampa Torta Pounders",
+      "homeScore": 124.64,
+      "awayScore": 98.88,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 13,
+      "home": "Baghdad Bombers",
+      "away": "New Jersey Knuckledraggers",
+      "homeScore": 122.24,
+      "awayScore": 69.56,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 14,
+      "home": "Alabama Windchimes",
+      "away": "Portland Predators",
+      "homeScore": 114.6,
+      "awayScore": 140.48,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 14,
+      "home": "Pennsylvania Penny Pinchers",
+      "away": "Michigan Mooncrickets",
+      "homeScore": 153.84,
+      "awayScore": 135.86,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 14,
+      "home": "Palestinian Cities",
+      "away": "Baghdad Bombers",
+      "homeScore": 106.26,
+      "awayScore": 67.1,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 14,
+      "home": "Jersey City Jigaboos",
+      "away": "Tampa Torta Pounders",
+      "homeScore": 131.94,
+      "awayScore": 109.24,
+      "type": "regular"
+    },
+    {
+      "season": 2025,
+      "week": 14,
+      "home": "New Jersey Knuckledraggers",
+      "away": "Southside scratch and sniff",
+      "homeScore": 98.44,
+      "awayScore": 107.36,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 1,
+      "home": "Portland Predators",
+      "away": "Southside scratch and sniff",
+      "homeScore": 173.66,
+      "awayScore": 121.36,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 1,
+      "home": "Baghdad Bombers",
+      "away": "PUTNUM'S PEACOCK'S",
+      "homeScore": 119.96,
+      "awayScore": 124.66,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 1,
+      "home": "Jersey City Jigaboos",
+      "away": "Pennsylvania Penny Pinchers",
+      "homeScore": 150.3,
+      "awayScore": 112.96,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 1,
+      "home": "Palestinian Cities",
+      "away": "Alabama Windchimes",
+      "homeScore": 77.1,
+      "awayScore": 131.02,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 2,
+      "home": "Baghdad Bombers",
+      "away": "Portland Predators",
+      "homeScore": 79.84,
+      "awayScore": 136.72,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 2,
+      "home": "Tampa Torta Pounders",
+      "away": "Jersey City Jigaboos",
+      "homeScore": 123.22,
+      "awayScore": 105.3,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 2,
+      "home": "PUTNUM'S PEACOCK'S",
+      "away": "Palestinian Cities",
+      "homeScore": 93.88,
+      "awayScore": 95.66,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 2,
+      "home": "Pennsylvania Penny Pinchers",
+      "away": "Alabama Windchimes",
+      "homeScore": 69.4,
+      "awayScore": 103.46,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 3,
+      "home": "Portland Predators",
+      "away": "Palestinian Cities",
+      "homeScore": 166.84,
+      "awayScore": 137.24,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 3,
+      "home": "Alabama Windchimes",
+      "away": "Jersey City Jigaboos",
+      "homeScore": 94.82,
+      "awayScore": 151.96,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 3,
+      "home": "Southside scratch and sniff",
+      "away": "Tampa Torta Pounders",
+      "homeScore": 107.06,
+      "awayScore": 129.06,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 3,
+      "home": "Pennsylvania Penny Pinchers",
+      "away": "PUTNUM'S PEACOCK'S",
+      "homeScore": 82.24,
+      "awayScore": 118.28,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 4,
+      "home": "Southside scratch and sniff",
+      "away": "Alabama Windchimes",
+      "homeScore": 109.22,
+      "awayScore": 107.62,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 4,
+      "home": "Palestinian Cities",
+      "away": "Pennsylvania Penny Pinchers",
+      "homeScore": 131.8,
+      "awayScore": 130.48,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 4,
+      "home": "Jersey City Jigaboos",
+      "away": "PUTNUM'S PEACOCK'S",
+      "homeScore": 172.32,
+      "awayScore": 90.52,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 4,
+      "home": "Tampa Torta Pounders",
+      "away": "Baghdad Bombers",
+      "homeScore": 160.76,
+      "awayScore": 86.54,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 5,
+      "home": "Tampa Torta Pounders",
+      "away": "Portland Predators",
+      "homeScore": 184.06,
+      "awayScore": 150.24,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 5,
+      "home": "PUTNUM'S PEACOCK'S",
+      "away": "Alabama Windchimes",
+      "homeScore": 120.0,
+      "awayScore": 130.1,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 5,
+      "home": "Baghdad Bombers",
+      "away": "Southside scratch and sniff",
+      "homeScore": 120.16,
+      "awayScore": 120.5,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 5,
+      "home": "Jersey City Jigaboos",
+      "away": "Palestinian Cities",
+      "homeScore": 117.2,
+      "awayScore": 133.74,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 6,
+      "home": "Baghdad Bombers",
+      "away": "Jersey City Jigaboos",
+      "homeScore": 105.1,
+      "awayScore": 111.74,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 6,
+      "home": "Tampa Torta Pounders",
+      "away": "Palestinian Cities",
+      "homeScore": 115.7,
+      "awayScore": 94.08,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 6,
+      "home": "Portland Predators",
+      "away": "Alabama Windchimes",
+      "homeScore": 151.66,
+      "awayScore": 115.18,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 6,
+      "home": "Southside scratch and sniff",
+      "away": "Pennsylvania Penny Pinchers",
+      "homeScore": 98.5,
+      "awayScore": 100.44,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 7,
+      "home": "Palestinian Cities",
+      "away": "Baghdad Bombers",
+      "homeScore": 102.48,
+      "awayScore": 101.1,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 7,
+      "home": "Alabama Windchimes",
+      "away": "Tampa Torta Pounders",
+      "homeScore": 128.62,
+      "awayScore": 175.54,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 7,
+      "home": "Pennsylvania Penny Pinchers",
+      "away": "Portland Predators",
+      "homeScore": 138.28,
+      "awayScore": 140.52,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 7,
+      "home": "PUTNUM'S PEACOCK'S",
+      "away": "Southside scratch and sniff",
+      "homeScore": 129.72,
+      "awayScore": 80.32,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 8,
+      "home": "Baghdad Bombers",
+      "away": "Alabama Windchimes",
+      "homeScore": 88.08,
+      "awayScore": 101.0,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 8,
+      "home": "Tampa Torta Pounders",
+      "away": "Pennsylvania Penny Pinchers",
+      "homeScore": 178.76,
+      "awayScore": 106.46,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 8,
+      "home": "Portland Predators",
+      "away": "PUTNUM'S PEACOCK'S",
+      "homeScore": 114.9,
+      "awayScore": 112.34,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 8,
+      "home": "Southside scratch and sniff",
+      "away": "Jersey City Jigaboos",
+      "homeScore": 93.06,
+      "awayScore": 151.22,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 9,
+      "home": "Pennsylvania Penny Pinchers",
+      "away": "Baghdad Bombers",
+      "homeScore": 141.24,
+      "awayScore": 58.96,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 9,
+      "home": "PUTNUM'S PEACOCK'S",
+      "away": "Alabama Windchimes",
+      "homeScore": 81.3,
+      "awayScore": 108.92,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 9,
+      "home": "Jersey City Jigaboos",
+      "away": "Palestinian Cities",
+      "homeScore": 146.56,
+      "awayScore": 126.0,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 9,
+      "home": "Portland Predators",
+      "away": "Southside scratch and sniff",
+      "homeScore": 155.08,
+      "awayScore": 79.66,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 10,
+      "home": "PUTNUM'S PEACOCK'S",
+      "away": "Tampa Torta Pounders",
+      "homeScore": 81.68,
+      "awayScore": 138.82,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 10,
+      "home": "Jersey City Jigaboos",
+      "away": "Pennsylvania Penny Pinchers",
+      "homeScore": 107.1,
+      "awayScore": 118.96,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 10,
+      "home": "Baghdad Bombers",
+      "away": "Portland Predators",
+      "homeScore": 80.06,
+      "awayScore": 179.26,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 10,
+      "home": "Palestinian Cities",
+      "away": "Alabama Windchimes",
+      "homeScore": 161.72,
+      "awayScore": 103.1,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 11,
+      "home": "Jersey City Jigaboos",
+      "away": "Portland Predators",
+      "homeScore": 108.4,
+      "awayScore": 104.14,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 11,
+      "home": "PUTNUM'S PEACOCK'S",
+      "away": "Palestinian Cities",
+      "homeScore": 134.54,
+      "awayScore": 104.96,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 11,
+      "home": "Southside scratch and sniff",
+      "away": "Tampa Torta Pounders",
+      "homeScore": 104.46,
+      "awayScore": 133.62,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 11,
+      "home": "Pennsylvania Penny Pinchers",
+      "away": "Alabama Windchimes",
+      "homeScore": 108.7,
+      "awayScore": 97.2,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 12,
+      "home": "Palestinian Cities",
+      "away": "Southside scratch and sniff",
+      "homeScore": 126.44,
+      "awayScore": 150.74,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 12,
+      "home": "Alabama Windchimes",
+      "away": "Jersey City Jigaboos",
+      "homeScore": 111.6,
+      "awayScore": 120.64,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 12,
+      "home": "Pennsylvania Penny Pinchers",
+      "away": "PUTNUM'S PEACOCK'S",
+      "homeScore": 112.04,
+      "awayScore": 134.5,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 12,
+      "home": "Tampa Torta Pounders",
+      "away": "Baghdad Bombers",
+      "homeScore": 182.5,
+      "awayScore": 56.8,
+      "type": "regular"
+    }
+  ],
+  "byes": [
+    {
+      "season": 2026,
+      "week": 1,
+      "team": "Tampa Torta Pounders",
+      "score": 137.42
+    },
+    {
+      "season": 2026,
+      "week": 2,
+      "team": "Southside scratch and sniff",
+      "score": 143.62
+    },
+    {
+      "season": 2026,
+      "week": 3,
+      "team": "Baghdad Bombers",
+      "score": 101.8
+    },
+    {
+      "season": 2026,
+      "week": 4,
+      "team": "Portland Predators",
+      "score": 119.58
+    },
+    {
+      "season": 2026,
+      "week": 5,
+      "team": "Pennsylvania Penny Pinchers",
+      "score": 137.12
+    },
+    {
+      "season": 2026,
+      "week": 6,
+      "team": "PUTNUM'S PEACOCK'S",
+      "score": 49.3
+    },
+    {
+      "season": 2026,
+      "week": 7,
+      "team": "Jersey City Jigaboos",
+      "score": 110.36
+    },
+    {
+      "season": 2026,
+      "week": 8,
+      "team": "Palestinian Cities",
+      "score": 91.4
+    },
+    {
+      "season": 2026,
+      "week": 9,
+      "team": "Tampa Torta Pounders",
+      "score": 156.96
+    },
+    {
+      "season": 2026,
+      "week": 10,
+      "team": "Southside scratch and sniff",
+      "score": 145.54
+    },
+    {
+      "season": 2026,
+      "week": 11,
+      "team": "Baghdad Bombers",
+      "score": 76.46
+    },
+    {
+      "season": 2026,
+      "week": 12,
+      "team": "Portland Predators",
+      "score": 139.92
+    }
+  ],
+  "playoffs": [
+    {
+      "season": 2025,
+      "round": "Quarterfinal",
+      "home": "Pennsylvania Penny Pinchers",
+      "away": "Palestinian Cities",
+      "homeScore": 139.12,
+      "awayScore": 124.5
+    },
+    {
+      "season": 2025,
+      "round": "Quarterfinal",
+      "home": "Tampa Torta Pounders",
+      "away": "Jersey City Jigaboos",
+      "homeScore": 141.6,
+      "awayScore": 92.62
+    },
+    {
+      "season": 2025,
+      "round": "Semifinal",
+      "home": "Michigan Mooncrickets",
+      "away": "Pennsylvania Penny Pinchers",
+      "homeScore": 142.06,
+      "awayScore": 141.98
+    },
+    {
+      "season": 2025,
+      "round": "Semifinal",
+      "home": "Tampa Torta Pounders",
+      "away": "Alabama Windchimes",
+      "homeScore": 130.7,
+      "awayScore": 99.12
+    },
+    {
+      "season": 2025,
+      "round": "Championship",
+      "home": "Tampa Torta Pounders",
+      "away": "Michigan Mooncrickets",
+      "homeScore": 111.04,
+      "awayScore": 104.3
+    }
+  ],
+  "champions": [
+    {
+      "season": 2025,
+      "champion": "Tampa Torta Pounders",
+      "runnerUp": "Michigan Mooncrickets",
+      "third": "Pennsylvania Penny Pinchers",
+      "championScore": 111.04,
+      "runnerUpScore": 104.3
+    }
+  ]
+}
