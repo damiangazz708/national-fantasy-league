@@ -13,6 +13,7 @@ const headshots = {
   'Damian Gazzaneo': '/Managers/Damian.png',
   'Dylan Supan': '/Managers/Dylan.png',
   'Isaiah Wyatt': '/Managers/Isaiah.png'
+  'Lorenzo Espinal': '/Managers/Lorenzo.png',
 };
 export default function ManagerDirectory() {
   const [query, setQuery] = useState('');
