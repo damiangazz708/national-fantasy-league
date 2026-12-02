@@ -12,7 +12,7 @@ const headshots = {
   'Anthony Peschell': '/Managers/Anthony.png',
   'Damian Gazzaneo': '/Managers/Damian.png',
   'Dylan Supan': '/Managers/Dylan.png',
-  'Isaiah Wyatt': '/Managers/Isaiah.png'
+  'Isaiah Wyatt': '/Managers/Isaiah.png',
   'Lorenzo Espinal': '/Managers/Lorenzo.png',
 };
 export default function ManagerDirectory() {
