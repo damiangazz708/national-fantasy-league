@@ -1367,6 +1367,71 @@
       "away": "Michigan Mooncrickets",
       "homeScore": 111.04,
       "awayScore": 104.3
+    },
+    {
+      "season": 2026,
+      "week": 15,
+      "round": "Quarterfinal",
+      "slot": 2,
+      "home": "PUTNUM'S PEACOCK'S",
+      "away": "Palestinian Cities",
+      "homeSeed": 4,
+      "awaySeed": 5,
+      "homeScore": null,
+      "awayScore": null
+    },
+    {
+      "season": 2026,
+      "week": 15,
+      "round": "Quarterfinal",
+      "slot": 4,
+      "home": "Tampa Torta Pounders",
+      "away": "Southside scratch and sniff",
+      "homeSeed": 3,
+      "awaySeed": 6,
+      "homeScore": null,
+      "awayScore": null
+    },
+    {
+      "season": 2026,
+      "week": 16,
+      "round": "Semifinal",
+      "slot": 1,
+      "home": "Portland Predators",
+      "away": null,
+      "homeSeed": 1,
+      "awaySeed": null,
+      "homeLabel": "#1 Portland Predators",
+      "awayLabel": "Winner of #4/#5",
+      "matchupLabel": "Winner of #4/#5 vs #1 Portland",
+      "homeScore": null,
+      "awayScore": null
+    },
+    {
+      "season": 2026,
+      "week": 16,
+      "round": "Semifinal",
+      "slot": 2,
+      "home": "Jersey City Jigaboos",
+      "away": null,
+      "homeSeed": 2,
+      "awaySeed": null,
+      "homeLabel": "#2 Jersey City Jigaboos",
+      "awayLabel": "Winner of #3/#6",
+      "matchupLabel": "Winner of #3/#6 vs #2 Jersey City",
+      "homeScore": null,
+      "awayScore": null
+    },
+    {
+      "season": 2026,
+      "week": 17,
+      "round": "Championship",
+      "slot": 1,
+      "home": null,
+      "away": null,
+      "homeScore": null,
+      "awayScore": null,
+      "matchupLabel": "TBD"
     }
   ],
   "champions": [
@@ -1377,6 +1442,82 @@
       "third": "Pennsylvania Penny Pinchers",
       "championScore": 111.04,
       "runnerUpScore": 104.3
+    }
+  ],
+  "postseason": [
+    {
+      "season": 2026,
+      "reseeding": false,
+      "tiebreaker": "Points For",
+      "divisionChampions": [
+        {"division": "West", "team": "Portland Predators"},
+        {"division": "East", "team": "Jersey City Jigaboos"}
+      ],
+      "rounds": [
+        {"week": 15, "round": "Quarterfinal", "name": "Quarterfinals", "kicker": "Round 1"},
+        {"week": 16, "round": "Semifinal", "name": "Semifinals", "kicker": "Round 2"},
+        {"week": 17, "round": "Championship", "name": "Championship", "kicker": "Final"}
+      ],
+      "byes": [
+        {"week": 15, "seed": 1, "team": "Portland Predators", "slot": 1},
+        {"week": 15, "seed": 2, "team": "Jersey City Jigaboos", "slot": 3}
+      ],
+      "seeds": [
+        {"seed": 1, "team": "Portland Predators", "bracket": "championship", "bye": true},
+        {"seed": 2, "team": "Jersey City Jigaboos", "bracket": "championship", "bye": true},
+        {"seed": 3, "team": "Tampa Torta Pounders", "bracket": "championship", "bye": false},
+        {"seed": 4, "team": "PUTNUM'S PEACOCK'S", "bracket": "championship", "bye": false},
+        {"seed": 5, "team": "Palestinian Cities", "bracket": "championship", "bye": false},
+        {"seed": 6, "team": "Southside scratch and sniff", "bracket": "championship", "bye": false},
+        {"seed": 7, "team": "Alabama Windchimes", "bracket": "toilet", "bye": false},
+        {"seed": 8, "team": "Pennsylvania Penny Pinchers", "bracket": "toilet", "bye": false},
+        {"seed": 9, "team": "Baghdad Bombers", "bracket": "toilet", "bye": true}
+      ]
+    }
+  ],
+  "toiletBowl": [
+    {
+      "season": 2026,
+      "week": 15,
+      "round": "Round 1",
+      "slot": 1,
+      "home": "Alabama Windchimes",
+      "away": "Pennsylvania Penny Pinchers",
+      "homeSeed": 7,
+      "awaySeed": 8,
+      "homeScore": null,
+      "awayScore": null,
+      "bye": false
+    },
+    {
+      "season": 2026,
+      "week": 15,
+      "round": "Round 1",
+      "slot": 2,
+      "home": "Baghdad Bombers",
+      "away": null,
+      "homeSeed": 9,
+      "awaySeed": null,
+      "homeScore": null,
+      "awayScore": null,
+      "bye": true
+    },
+    {
+      "season": 2026,
+      "weeks": [16, 17],
+      "round": "Championship",
+      "slot": 1,
+      "home": null,
+      "away": "Baghdad Bombers",
+      "homeSeed": null,
+      "awaySeed": 9,
+      "homeLabel": "Week 15 winner",
+      "awayLabel": "#9 Baghdad Bombers",
+      "homeScore": null,
+      "awayScore": null,
+      "homeScoresByWeek": {"16": null, "17": null},
+      "awayScoresByWeek": {"16": null, "17": null},
+      "bye": false
     }
   ]
 }

@@ -14,15 +14,18 @@ A data-driven Next.js public-readonly fantasy football league archive.
 
 - ESPN-inspired white desktop/mobile layout and horizontal navigation.
 - Eight functional page sections.
-- Historical matchups: 70 in 2025 and 20 through Week 5, 2026.
-- Automatic regular-season standings and points, including bye-week scoring.
+- Historical matchups: 70 in 2025 and a full 56-game 2026 regular season.
+- Automatic regular-season standings. Official points count head-to-head games only. Bye weeks are stored and shown, and left out of wins, losses, points for, and points per game.
 - Head-to-head comparisons, high-score records, historical team directory.
 - 2025 champion and playoff archive.
+- 2026 championship bracket and Toilet Bowl. Unplayed games keep blank scores.
 - All data in `data/league.json`.
 
 ## Data conventions
 
-Matchups, byes, and postseason results are separate. Byes count toward total fantasy points but not wins/losses. Playoffs do not count toward regular-season standings. Inactive franchises remain in league history. The 2026 newcomer manager name is pending confirmation.
+Matchups, byes, and postseason results are separate. Bye-week scores are kept for history but do not count as wins, losses, or official points. Playoff and Toilet Bowl games do not count toward regular-season standings. Toilet Bowl games do not count as playoff wins. Blank scores (`null`) stay out of every stat until both totals are filled in. Inactive franchises remain in league history. The 2026 newcomer manager name is pending confirmation.
+
+To record a postseason score, edit `data/league.json`. Championship games are in `playoffs`. Toilet Bowl games are in `toiletBowl`. A one-week game uses `homeScore` and `awayScore`. The Toilet Bowl Championship covers Weeks 16 and 17 together: enter each week in `homeScoresByWeek` and `awayScoresByWeek`, and the two-week total in `homeScore` and `awayScore`. The higher total wins.
 
 ## Deployment
 
