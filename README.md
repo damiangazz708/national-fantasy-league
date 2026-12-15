@@ -25,7 +25,7 @@ A data-driven Next.js public-readonly fantasy football league archive.
 
 Matchups, byes, and postseason results are separate. Bye-week scores are kept for history but do not count as wins, losses, or official points. Playoff and Toilet Bowl games do not count toward regular-season standings. Toilet Bowl games do not count as playoff wins. Blank scores (`null`) stay out of every stat until both totals are filled in. Inactive franchises remain in league history. The 2026 newcomer manager name is pending confirmation.
 
-To record a postseason score, edit `data/league.json`. Championship games are in `playoffs`. Toilet Bowl games are in `toiletBowl`. Put the points in `homeScore` and `awayScore`.
+To record a postseason score, edit `data/league.json`. Championship games are in `playoffs`. Toilet Bowl games are in `toiletBowl`. A one-week game uses `homeScore` and `awayScore`. The Toilet Bowl Championship covers Weeks 16 and 17 together: enter each week in `homeScoresByWeek` and `awayScoresByWeek`, and the two-week total in `homeScore` and `awayScore`. The higher total wins.
 
 ## Deployment
 

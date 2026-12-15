@@ -130,7 +130,12 @@ const week15 = league.toiletBowl.filter(g => g.season === 2026 && g.week === 15 
 assert(new Set([week15.home, week15.away]).size === 2 && [week15.home, week15.away].includes('Alabama Windchimes') && [week15.home, week15.away].includes('Pennsylvania Penny Pinchers'), 'Toilet Bowl week 15 is Alabama vs Pennsylvania');
 const bagBye = league.toiletBowl.find(g => g.bye);
 assert(bagBye && bagBye.home === 'Baghdad Bombers' && bagBye.away == null && bagBye.week === 15, 'Baghdad has the week 15 bye');
-assert(league.toiletBowl.filter(g => g.week > 15).every(g => g.home == null && g.away == null), 'later Toilet Bowl rounds are TBD');
+assert(!league.toiletBowl.some(g => g.round === 'Round 2' || g.round === 'Round 3'), 'Toilet Bowl is not split into separate week 16 and 17 rounds');
+const toiletFinal = league.toiletBowl.find(g => g.round === 'Championship');
+assert(toiletFinal && JSON.stringify(toiletFinal.weeks) === JSON.stringify([16, 17]), 'Toilet Bowl Championship covers weeks 16 and 17');
+assert(toiletFinal.home == null && toiletFinal.away === 'Baghdad Bombers', 'Championship is the Week 15 winner vs Baghdad');
+assert(toiletFinal.homeScore == null && toiletFinal.awayScore == null, 'Championship total is blank');
+assert(toiletFinal.homeScoresByWeek['16'] == null && toiletFinal.homeScoresByWeek['17'] == null && toiletFinal.awayScoresByWeek['16'] == null && toiletFinal.awayScoresByWeek['17'] == null, 'each championship week is blank');
 
 const page = readFileSync(new URL('../app/page.jsx', import.meta.url), 'utf8');
 assert(page.includes("x.name!=='Michigan Mooncrickets'"), 'All-time standings still hide Michigan');

@@ -1504,24 +1504,19 @@
     },
     {
       "season": 2026,
-      "week": 16,
-      "round": "Round 2",
+      "weeks": [16, 17],
+      "round": "Championship",
       "slot": 1,
       "home": null,
-      "away": null,
+      "away": "Baghdad Bombers",
+      "homeSeed": null,
+      "awaySeed": 9,
+      "homeLabel": "Week 15 winner",
+      "awayLabel": "#9 Baghdad Bombers",
       "homeScore": null,
       "awayScore": null,
-      "bye": false
-    },
-    {
-      "season": 2026,
-      "week": 17,
-      "round": "Round 3",
-      "slot": 1,
-      "home": null,
-      "away": null,
-      "homeScore": null,
-      "awayScore": null,
+      "homeScoresByWeek": {"16": null, "17": null},
+      "awayScoresByWeek": {"16": null, "17": null},
       "bye": false
     }
   ]
