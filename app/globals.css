@@ -19,7 +19,5 @@
 .toilet-lead{color:#14352d;font-weight:750;font-size:16px;margin:0 0 8px}
 .toilet-bowl .manager-title-award{margin:14px 0 18px}
 .toilet-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.toilet-bowl .game .mini-game{font-size:12px;color:#5d6e82}
-.toilet-bowl .game .mini-game .muted{font-weight:750;letter-spacing:.3px}
 @media(max-width:1050px){.bracket,.toilet-grid{grid-template-columns:1fr}}
 @media(max-width:650px){.manager-intro{flex-direction:column;gap:9px}.manager-cards,.manager-columns{grid-template-columns:1fr}.manager-toolbar input{width:100%;max-width:100%;min-width:0}.manager-filter{width:100%}.manager-filter button{flex:1}.manager-profile-card{min-height:245px}.manager-brand{gap:9px}.manager-brand img{height:47px;width:47px}.manager-brand strong{font-size:13px}.manager-brand small{font-size:8px;letter-spacing:1px}.nav a{font-size:12px;padding:12px 13px}.manager-hero{gap:16px;padding:15px;align-items:flex-start}.manager-portrait{height:76px;width:76px;font-size:23px}.manager-hero-copy h1{font-size:23px}.manager-franchise{font-size:14px}.manager-kpi{padding:14px 10px}.manager-kpi b{font-size:21px}.manager-kpi small{font-size:9px}.manager-table{font-size:11px}.manager-score-chart{height:175px;gap:2px}.manager-score-value{display:none}.manager-score-col small{font-size:7px;writing-mode:vertical-rl;height:30px}.manager-table-clip{overflow-x:visible}.manager-table{table-layout:auto}.manager-table th,.manager-table td{font-size:10px;padding:9px 3px}.manager-table th{font-size:9px}.manager-detail .panel{padding:15px}}

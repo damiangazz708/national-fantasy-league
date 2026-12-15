@@ -69,54 +69,6 @@ function MatchupCard({game, roundName}) {
   );
 }
 
-function weekPoints(map, week) {
-  if (!map) return null;
-  const value = map[week] ?? map[String(week)];
-  return value == null ? null : value;
-}
-
-function combinedTotal(game, side) {
-  if (game[`${side}Score`] != null) return Number(game[`${side}Score`]);
-  const map = game[`${side}ScoresByWeek`];
-  const weeks = game.weeks || [];
-  if (!weeks.length || !map) return null;
-  const parts = weeks.map(week => weekPoints(map, week));
-  if (parts.some(n => n == null)) return null;
-  return parts.reduce((sum, n) => sum + Number(n), 0);
-}
-
-function championshipTitle(game) {
-  const weeks = game.weeks || [];
-  const span = weeks.length > 1 ? `${weeks[0]}–${weeks[weeks.length - 1]}` : `${weeks[0] || ''}`;
-  return `Toilet Bowl Championship, Weeks ${span} (two-week total)`;
-}
-
-function ToiletFinalCard({game}) {
-  const weeks = game.weeks || [];
-  const homeTotal = combinedTotal(game, 'home');
-  const awayTotal = combinedTotal(game, 'away');
-  const both = homeTotal != null && awayTotal != null;
-  const homeName = game.home ? `${game.homeSeed ? `#${game.homeSeed} ` : ''}${game.home}` : (game.homeLabel || 'Week 15 winner');
-  const awayName = game.away ? `${game.awaySeed ? `#${game.awaySeed} ` : ''}${game.away}` : (game.awayLabel || 'TBD');
-  return (
-    <article className="game">
-      <small>{game.season} · WEEKS {weeks.join('–')} · TWO-WEEK TOTAL</small>
-      <ScoreRow name={homeName} score={homeTotal == null ? 'TBD' : fmt(homeTotal)} winner={both && homeTotal > awayTotal} pending={homeTotal == null}/>
-      <ScoreRow name={awayName} score={awayTotal == null ? 'TBD' : fmt(awayTotal)} winner={both && awayTotal > homeTotal} pending={awayTotal == null}/>
-      {weeks.map(week => {
-        const home = weekPoints(game.homeScoresByWeek, week);
-        const away = weekPoints(game.awayScoresByWeek, week);
-        return (
-          <div className="mini-game" key={week}>
-            <span>Week {week}</span>
-            <span className={home == null || away == null ? 'muted' : ''}>{home == null ? 'TBD' : fmt(home)} – {away == null ? 'TBD' : fmt(away)}</span>
-          </div>
-        );
-      })}
-    </article>
-  );
-}
-
 function ByeCard({bye, season}) {
   return (
     <article className="game">
@@ -143,7 +95,7 @@ export default function PostseasonView() {
   const semis = (league.playoffs || []).filter(g => g.season === ps.season && g.round === 'Semifinal' && g.matchupLabel);
   const bowl = (league.toiletBowl || []).filter(g => g.season === ps.season);
   const week15Games = bowl.filter(g => g.week === 15).sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0));
-  const championships = bowl.filter(g => Array.isArray(g.weeks));
+  const championships = bowl.filter(g => g.round === 'Championship').sort((a, b) => a.week - b.week);
   const week15Bye = week15Games.find(g => g.bye);
   const week15Game = week15Games.find(g => !g.bye);
   const byeRecord = week15Bye ? recordLine(week15Bye.home, ps.season) : null;
@@ -237,7 +189,7 @@ export default function PostseasonView() {
         <p>
           The teams that missed the playoffs play their own bracket.
           {week15Bye && week15Game
-            ? ` ${week15Bye.home} finished ${byeRecord ? byeRecord.mark : 'the regular season'} and has the Week ${week15Bye.week} bye. ${week15Game.home} and ${week15Game.away} play that week. The winner then plays ${championships[0]?.away || 'the bye team'} across Weeks ${(championships[0]?.weeks || [16, 17]).join(' and ')}, and the higher two-week total wins.`
+            ? ` ${week15Bye.home} finished ${byeRecord ? byeRecord.mark : 'the regular season'} and has the Week ${week15Bye.week} bye. ${week15Game.home} and ${week15Game.away} play that week. The winner plays ${championships[0]?.away || 'the bye team'} in Week ${championships[0]?.week || 16}. Nothing in the Toilet Bowl is played in Week 17.`
             : ''}
           {' '}The winner gets the No. 1 overall draft pick.
         </p>
@@ -255,8 +207,8 @@ export default function PostseasonView() {
         )}
         {championships.map((g, i) => (
           <div key={`champ-${i}`}>
-            <h3>{championshipTitle(g)}</h3>
-            <ToiletFinalCard game={g}/>
+            <h3>Toilet Bowl Championship, Week {g.week}</h3>
+            <MatchupCard game={g} roundName="Championship"/>
           </div>
         ))}
         <p className="footnote">Toilet Bowl games never count as playoff wins, and no postseason game counts toward the regular-season record.</p>
@@ -267,10 +219,9 @@ export default function PostseasonView() {
         <p>
           There is no score form. After a game is played, edit <strong>data/league.json</strong>.
           Championship games are in <strong>playoffs</strong>. Toilet Bowl games are in <strong>toiletBowl</strong>.
-          For a one-week game, put the points in homeScore and awayScore.
-          The Toilet Bowl Championship is one matchup over Weeks 16 and 17: enter each week in homeScoresByWeek and awayScoresByWeek, and the two-week total in homeScore and awayScore.
-          The home side is the Week 15 winner. Leave that name null until the winner is known, then use the franchise&apos;s exact name. The away side is Baghdad Bombers.
-          The higher total wins. Leave any score null until that week is played.
+          Put the points in that game&apos;s homeScore and awayScore.
+          For the Toilet Bowl Championship, the home side is the Week 15 winner. Leave that name null until the winner is known, then use the franchise&apos;s exact name. The away side is Baghdad Bombers.
+          Leave both scores null until Week 16 is played.
           Blank games show as TBD and are left out of standings, averages, and playoff records.
           When a playoff semifinal team is known, replace the empty side with that franchise&apos;s exact name.
         </p>
