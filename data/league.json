@@ -1504,7 +1504,7 @@
     },
     {
       "season": 2026,
-      "weeks": [16, 17],
+      "week": 16,
       "round": "Championship",
       "slot": 1,
       "home": null,
@@ -1512,11 +1512,8 @@
       "homeSeed": null,
       "awaySeed": 9,
       "homeLabel": "Week 15 winner",
-      "awayLabel": "#9 Baghdad Bombers",
       "homeScore": null,
       "awayScore": null,
-      "homeScoresByWeek": {"16": null, "17": null},
-      "awayScoresByWeek": {"16": null, "17": null},
       "bye": false
     }
   ]
