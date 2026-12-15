@@ -1203,6 +1203,42 @@
       "homeScore": 106.22,
       "awayScore": 133.82,
       "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 14,
+      "home": "Palestinian Cities",
+      "away": "Portland Predators",
+      "homeScore": 94.72,
+      "awayScore": 182.48,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 14,
+      "home": "PUTNUM'S PEACOCK'S",
+      "away": "Baghdad Bombers",
+      "homeScore": 95.68,
+      "awayScore": 71.86,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 14,
+      "home": "Jersey City Jigaboos",
+      "away": "Tampa Torta Pounders",
+      "homeScore": 155.18,
+      "awayScore": 134.54,
+      "type": "regular"
+    },
+    {
+      "season": 2026,
+      "week": 14,
+      "home": "Alabama Windchimes",
+      "away": "Southside scratch and sniff",
+      "homeScore": 115.34,
+      "awayScore": 144.04,
+      "type": "regular"
     }
   ],
   "byes": [
@@ -1283,6 +1319,12 @@
       "week": 13,
       "team": "Alabama Windchimes",
       "score": 122.32
+    },
+    {
+      "season": 2026,
+      "week": 14,
+      "team": "Pennsylvania Penny Pinchers",
+      "score": 132.68
     }
   ],
   "playoffs": [
