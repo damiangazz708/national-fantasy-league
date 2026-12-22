@@ -35,6 +35,15 @@ function pointsTieNote(seeds, season) {
   return notes.join(' ');
 }
 
+function isScoredGame(game) {
+  return game.home != null && game.away != null && game.homeScore != null && game.awayScore != null;
+}
+
+function winnerName(game) {
+  if (!isScoredGame(game) || game.homeScore === game.awayScore) return null;
+  return game.homeScore > game.awayScore ? game.home : game.away;
+}
+
 function ScoreRow({name, score, winner, pending}) {
   return (
     <div className={'game-row' + (winner ? ' game-winner' : '')}>
@@ -45,7 +54,7 @@ function ScoreRow({name, score, winner, pending}) {
 }
 
 function MatchupCard({game, roundName}) {
-  const scored = game.home != null && game.away != null && game.homeScore != null && game.awayScore != null;
+  const scored = isScoredGame(game);
   const homeName = game.home ? `${game.homeSeed ? `#${game.homeSeed} ` : ''}${game.home}` : (game.homeLabel || 'TBD');
   const awayName = game.away ? `${game.awaySeed ? `#${game.awaySeed} ` : ''}${game.away}` : (game.awayLabel || 'TBD');
   const status = scored ? 'FINAL' : 'TBD';
@@ -62,18 +71,25 @@ function MatchupCard({game, roundName}) {
   return (
     <article className="game">
       <small>{game.season} · WEEK {game.week} · {String(roundName).toUpperCase()} · {status}</small>
-      {!scored && game.matchupLabel && <div className="bracket-pending">{game.matchupLabel}</div>}
+      {!scored && game.matchupLabel && (!game.home || !game.away) && <div className="bracket-pending">{game.matchupLabel}</div>}
       <ScoreRow name={homeName} score={scored ? fmt(game.homeScore) : 'TBD'} winner={scored && game.homeScore > game.awayScore} pending={!scored}/>
       <ScoreRow name={awayName} score={scored ? fmt(game.awayScore) : 'TBD'} winner={scored && game.awayScore > game.homeScore} pending={!scored}/>
     </article>
   );
 }
 
+function byeScore(bye) {
+  if (bye.score != null) return bye.score;
+  if (bye.homeScore != null) return bye.homeScore;
+  return null;
+}
+
 function ByeCard({bye, season}) {
+  const score = byeScore(bye);
   return (
     <article className="game">
       <small>{season} · WEEK {bye.week} · BYE</small>
-      <ScoreRow name={`#${bye.seed} ${bye.team}`} score="BYE" winner pending={false}/>
+      <ScoreRow name={`#${bye.seed} ${bye.team}`} score={score != null ? fmt(score) : 'BYE'} winner pending={false}/>
     </article>
   );
 }
@@ -84,6 +100,21 @@ function roundItems(ps, round) {
   return [...byes, ...games].sort((a, b) => a.slot - b.slot);
 }
 
+function toiletNote(week15Bye, week15Game, championship, week16Bye) {
+  if (!week15Bye || !week15Game) return '';
+  const champWeek = championship?.week || 16;
+  if (isScoredGame(week15Game)) {
+    const winner = winnerName(week15Game);
+    const loser = winner === week15Game.home ? week15Game.away : week15Game.home;
+    const winnerScore = winner === week15Game.home ? week15Game.homeScore : week15Game.awayScore;
+    const loserScore = winner === week15Game.home ? week15Game.awayScore : week15Game.homeScore;
+    const byeScoreText = byeScore(week15Bye) != null ? ` (${fmt(byeScore(week15Bye))})` : '';
+    const eliminated = week16Bye?.home || loser;
+    return ` ${winner} defeated ${loser} ${fmt(winnerScore)}–${fmt(loserScore)}. ${week15Bye.home} had the Week ${week15Bye.week} bye${byeScoreText}. ${winner} plays ${championship?.away || week15Bye.home} in Week ${champWeek}. ${eliminated} is eliminated. Nothing in the Toilet Bowl is played in Week 17.`;
+  }
+  return ` ${week15Bye.home} has the Week ${week15Bye.week} bye. ${week15Game.home} and ${week15Game.away} play that week. The winner plays ${championship?.away || 'the bye team'} in Week ${champWeek}. Nothing in the Toilet Bowl is played in Week 17.`;
+}
+
 export default function PostseasonView() {
   const entries = [...(league.postseason || [])].sort((a, b) => b.season - a.season);
   const [season, setSeason] = useState(entries[0]?.season ?? null);
@@ -92,14 +123,23 @@ export default function PostseasonView() {
   if (!ps) return <p>No postseason is on file yet.</p>;
 
   const seeds = [...(ps.seeds || [])].sort((a, b) => a.seed - b.seed);
-  const semis = (league.playoffs || []).filter(g => g.season === ps.season && g.round === 'Semifinal' && g.matchupLabel);
+  const semis = (league.playoffs || []).filter(g => g.season === ps.season && g.round === 'Semifinal');
+  const fifthPlace = (league.playoffs || []).filter(g => g.season === ps.season && g.round === '5th Place').sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0));
   const bowl = (league.toiletBowl || []).filter(g => g.season === ps.season);
   const week15Games = bowl.filter(g => g.week === 15).sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0));
-  const championships = bowl.filter(g => g.round === 'Championship').sort((a, b) => a.week - b.week);
+  const championships = bowl.filter(g => g.round === 'Championship' && !g.bye).sort((a, b) => a.week - b.week);
+  const week16Byes = bowl.filter(g => g.week === 16 && g.bye);
   const week15Bye = week15Games.find(g => g.bye);
   const week15Game = week15Games.find(g => !g.bye);
-  const byeRecord = week15Bye ? recordLine(week15Bye.home, ps.season) : null;
   const tieNote = pointsTieNote(seeds, ps.season);
+  const semiNote = semis
+    .filter(g => g.home && g.away)
+    .map(g => `${g.home} vs ${g.away}`)
+    .join('. ');
+  const pendingSemiNote = semis
+    .filter(g => g.matchupLabel && (!g.home || !g.away))
+    .map(g => g.matchupLabel)
+    .join('. ');
 
   return (
     <>
@@ -135,7 +175,7 @@ export default function PostseasonView() {
       <p className="footnote bracket-note">
         Division champions are the No. 1 and No. 2 seeds and take a first-round bye. Wild cards fill seeds 3–6.
         {' '}One week per round{ps.reseeding ? ', reseeding after each round.' : ', no reseeding.'}
-        {semis.length ? ` ${semis.map(g => g.matchupLabel).join('. ')}.` : ''}
+        {semiNote ? ` Week 16: ${semiNote}.` : pendingSemiNote ? ` ${pendingSemiNote}.` : ''}
         {tieNote ? ` ${tieNote}` : ''}
       </p>
 
@@ -154,6 +194,17 @@ export default function PostseasonView() {
           </div>
         ))}
       </div>
+
+      {fifthPlace.length > 0 && (
+        <section className="panel">
+          <div className="eyebrow">CONSOLATION</div>
+          <h2>5th Place, Week {fifthPlace[0].week}</h2>
+          <p>The quarterfinal losers play for 5th place. This game does not count as a playoff win and does not affect the championship.</p>
+          <div className="toilet-grid">
+            {fifthPlace.map((g, i) => <MatchupCard key={`fifth-${i}`} game={g} roundName="5th Place"/>)}
+          </div>
+        </section>
+      )}
 
       <section className="panel">
         <div className="panel-heading"><h2>{ps.season} seeds</h2></div>
@@ -188,9 +239,7 @@ export default function PostseasonView() {
         <p className="toilet-lead">Three teams. One draft pick. Zero effect on the championship.</p>
         <p>
           The teams that missed the playoffs play their own bracket.
-          {week15Bye && week15Game
-            ? ` ${week15Bye.home} finished ${byeRecord ? byeRecord.mark : 'the regular season'} and has the Week ${week15Bye.week} bye. ${week15Game.home} and ${week15Game.away} play that week. The winner plays ${championships[0]?.away || 'the bye team'} in Week ${championships[0]?.week || 16}. Nothing in the Toilet Bowl is played in Week 17.`
-            : ''}
+          {toiletNote(week15Bye, week15Game, championships[0], week16Byes[0])}
           {' '}The winner gets the No. 1 overall draft pick.
         </p>
         <div className="manager-title-award">Prize · No. 1 overall draft pick</div>
@@ -211,6 +260,16 @@ export default function PostseasonView() {
             <MatchupCard game={g} roundName="Championship"/>
           </div>
         ))}
+        {week16Byes.length > 0 && (
+          <div>
+            <h3>Week 16 bye</h3>
+            <div className="toilet-grid">
+              {week16Byes.map((g, i) => (
+                <ByeCard key={`w16-bye-${i}`} bye={{...g, seed: g.homeSeed, team: g.home}} season={ps.season}/>
+              ))}
+            </div>
+          </div>
+        )}
         <p className="footnote">Toilet Bowl games never count as playoff wins, and no postseason game counts toward the regular-season record.</p>
       </section>
 
@@ -218,12 +277,12 @@ export default function PostseasonView() {
         <h2>Entering scores</h2>
         <p>
           There is no score form. After a game is played, edit <strong>data/league.json</strong>.
-          Championship games are in <strong>playoffs</strong>. Toilet Bowl games are in <strong>toiletBowl</strong>.
+          Championship games are in <strong>playoffs</strong>. The 5th-place consolation game is also in <strong>playoffs</strong>, with round 5th Place.
+          Toilet Bowl games are in <strong>toiletBowl</strong>.
           Put the points in that game&apos;s homeScore and awayScore.
-          For the Toilet Bowl Championship, the home side is the Week 15 winner. Leave that name null until the winner is known, then use the franchise&apos;s exact name. The away side is Baghdad Bombers.
+          Week 16 is set: Portland Predators vs PUTNUM&apos;S PEACOCK&apos;S, Jersey City Jigaboos vs Tampa Torta Pounders, Palestinian Cities vs Southside scratch and sniff for 5th place, and Pennsylvania Penny Pinchers vs Baghdad Bombers in the Toilet Bowl Championship.
           Leave both scores null until Week 16 is played.
           Blank games show as TBD and are left out of standings, averages, and playoff records.
-          When a playoff semifinal team is known, replace the empty side with that franchise&apos;s exact name.
         </p>
       </section>
     </>

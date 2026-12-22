@@ -100,10 +100,14 @@ for (const [id, name] of Object.entries(ids)) {
 }
 
 assert(league.playoffs.filter(g => g.season === 2025 && isScored(g)).length === 5, '2025 still has 5 completed playoff games');
-assert(league.playoffs.filter(g => g.season === 2026).every(g => g.homeScore == null && g.awayScore == null), '2026 playoff scores are blank');
-assert(league.toiletBowl.every(g => g.homeScore == null && g.awayScore == null), 'Toilet Bowl scores are blank');
 assert(!league.matchups.some(g => g.week > 14), 'regular-season matchups stop at week 14');
 assert(league.champions.length === 1 && league.champions[0].champion === 'Tampa Torta Pounders' && league.champions[0].season === 2025, 'Tampa remains the only champion');
+
+const qfPea = league.playoffs.find(g => g.season === 2026 && g.round === 'Quarterfinal' && g.home === "PUTNUM'S PEACOCK'S");
+assert(qfPea && qfPea.away === 'Palestinian Cities' && qfPea.homeScore === 133.24 && qfPea.awayScore === 47.06, 'Week 15 QF: PUTNUM 133.24 def. Palestinian Cities 47.06');
+const qfTtp = league.playoffs.find(g => g.season === 2026 && g.round === 'Quarterfinal' && g.home === 'Tampa Torta Pounders');
+assert(qfTtp && qfTtp.away === 'Southside scratch and sniff' && qfTtp.homeScore === 170.96 && qfTtp.awayScore === 133.24, 'Week 15 QF: Tampa 170.96 def. Southside 133.24');
+assert(league.playoffs.filter(g => g.season === 2026 && g.round !== 'Quarterfinal').every(g => g.homeScore == null && g.awayScore == null), '2026 games after Week 15 stay blank');
 
 const seeds = league.postseason.find(p => p.season === 2026).seeds;
 const expectedSeeds = [
@@ -123,24 +127,36 @@ const divisions = league.postseason[0].divisionChampions;
 assert(divisions.find(d => d.division === 'West').team === 'Portland Predators', 'West champion');
 assert(divisions.find(d => d.division === 'East').team === 'Jersey City Jigaboos', 'East champion');
 
-const semis = league.playoffs.filter(g => g.season === 2026 && g.round === 'Semifinal').map(g => g.matchupLabel);
-assert(semis.includes('Winner of #4/#5 vs #1 Portland') && semis.includes('Winner of #3/#6 vs #2 Jersey City'), 'semifinal labels');
+const playoffByes = league.postseason.find(p => p.season === 2026).byes;
+assert(playoffByes.find(b => b.team === 'Portland Predators')?.score === 99.08, 'Portland Week 15 bye score is 99.08');
+assert(playoffByes.find(b => b.team === 'Jersey City Jigaboos')?.score === 139.8, 'Jersey City Week 15 bye score is 139.8');
+
+const semis = league.playoffs.filter(g => g.season === 2026 && g.round === 'Semifinal');
+assert(semis.some(g => g.home === 'Portland Predators' && g.away === "PUTNUM'S PEACOCK'S" && g.homeSeed === 1 && g.awaySeed === 4), 'semifinal 1 is Portland vs PUTNUM');
+assert(semis.some(g => g.home === 'Jersey City Jigaboos' && g.away === 'Tampa Torta Pounders' && g.homeSeed === 2 && g.awaySeed === 3), 'semifinal 2 is Jersey City vs Tampa');
+assert(semis.every(g => g.homeScore == null && g.awayScore == null), 'semifinal scores are blank');
+
+const fifth = league.playoffs.find(g => g.season === 2026 && g.round === '5th Place');
+assert(fifth && fifth.week === 16 && fifth.home === 'Palestinian Cities' && fifth.away === 'Southside scratch and sniff' && fifth.homeSeed === 5 && fifth.awaySeed === 6, 'Week 16 5th place is Palestinian Cities vs Southside');
+assert(fifth.homeScore == null && fifth.awayScore == null, '5th place score is blank');
 
 const week15 = league.toiletBowl.filter(g => g.season === 2026 && g.week === 15 && !g.bye)[0];
-assert(new Set([week15.home, week15.away]).size === 2 && [week15.home, week15.away].includes('Alabama Windchimes') && [week15.home, week15.away].includes('Pennsylvania Penny Pinchers'), 'Toilet Bowl week 15 is Alabama vs Pennsylvania');
-const bagBye = league.toiletBowl.find(g => g.bye);
-assert(bagBye && bagBye.home === 'Baghdad Bombers' && bagBye.away == null && bagBye.week === 15, 'Baghdad has the week 15 bye');
+assert(week15.home === 'Alabama Windchimes' && week15.away === 'Pennsylvania Penny Pinchers' && week15.homeScore === 98.28 && week15.awayScore === 98.78, 'Toilet Bowl week 15: Pennsylvania 98.78 def. Alabama 98.28');
+const bagBye = league.toiletBowl.find(g => g.bye && g.week === 15);
+assert(bagBye && bagBye.home === 'Baghdad Bombers' && bagBye.away == null && bagBye.homeScore === 91.28, 'Baghdad Week 15 bye score is 91.28');
+const alaBye = league.toiletBowl.find(g => g.bye && g.week === 16);
+assert(alaBye && alaBye.home === 'Alabama Windchimes' && alaBye.away == null, 'Alabama is eliminated with the Week 16 bye');
 assert(!league.toiletBowl.some(g => g.weeks || g.homeScoresByWeek || g.awayScoresByWeek), 'Toilet Bowl has no weekly-split or total fields');
 assert(!league.toiletBowl.some(g => g.week === 17), 'nothing in the Toilet Bowl is played in week 17');
-const toiletFinal = league.toiletBowl.find(g => g.round === 'Championship');
-assert(toiletFinal && toiletFinal.season === 2026 && toiletFinal.week === 16 && toiletFinal.home == null && toiletFinal.away === 'Baghdad Bombers' && toiletFinal.awaySeed === 9, 'Week 16 championship is the Week 15 winner vs Baghdad');
+const toiletFinal = league.toiletBowl.find(g => g.round === 'Championship' && !g.bye);
+assert(toiletFinal && toiletFinal.season === 2026 && toiletFinal.week === 16 && toiletFinal.home === 'Pennsylvania Penny Pinchers' && toiletFinal.homeSeed === 8 && toiletFinal.away === 'Baghdad Bombers' && toiletFinal.awaySeed === 9, 'Week 16 championship is Pennsylvania vs Baghdad');
 assert(toiletFinal.homeScore == null && toiletFinal.awayScore == null, 'championship score is blank');
 
 const page = readFileSync(new URL('../app/page.jsx', import.meta.url), 'utf8');
 assert(page.includes("x.name!=='Michigan Mooncrickets'"), 'All-time standings still hide Michigan');
 assert(!page.includes('.slice(0,3)'), 'recent results are not capped at 3');
 const statsSrc = readFileSync(new URL('../lib/managerStats.js', import.meta.url), 'utf8');
-assert(!statsSrc.includes('toiletBowl'), 'stats module does not read the Toilet Bowl');
+assert(statsSrc.includes("league.playoffs.filter(g => isScored(g) && filtered(g) && g.round !== '5th Place'"), 'playoff records stay on championship-path games');
 
 const transformed = statsSrc.replace(
   "import league from '../data/league.json';",
@@ -152,12 +168,23 @@ writeFileSync(file, transformed);
 const mod = await import(pathToFileURL(file).href);
 
 const tampa = mod.summary(mod.teams.find(t => t.id === 'ttp'));
-assert(tampa.playoffGames.length === 3 && tampa.playoffW === 3 && tampa.playoffL === 0, 'Tampa playoff record is the three 2025 wins');
+assert(tampa.playoffGames.length === 4 && tampa.playoffW === 4 && tampa.playoffL === 0, 'Tampa playoff record is three 2025 wins plus the 2026 quarterfinal');
+const pea = mod.summary(mod.teams.find(t => t.id === 'pea'), 2026);
+assert(pea.playoffGames.length === 1 && pea.playoffW === 1 && pea.playoffL === 0 && pea.w === 7 && pea.l === 6 && round2(pea.pf) === 1440.28, 'PUTNUM 2026 playoff win does not change the regular-season record');
+const pal = mod.summary(mod.teams.find(t => t.id === 'pal'), 2026);
+assert(pal.playoffGames.length === 1 && pal.playoffW === 0 && pal.playoffL === 1 && pal.w === 6 && pal.l === 7 && round2(pal.pf) === 1490.14, 'Palestinian Cities 2026 playoff loss stays out of the regular season');
+const sss = mod.summary(mod.teams.find(t => t.id === 'sss'), 2026);
+assert(sss.playoffGames.length === 1 && sss.playoffW === 0 && sss.playoffL === 1 && sss.w === 5 && sss.l === 7, 'Southside 2026 playoff loss stays out of the regular season');
 const portland = mod.summary(mod.teams.find(t => t.id === 'por'), 2026);
 assert(portland.w === 10 && portland.l === 2 && round2(portland.pf) === 1789.32 && portland.scored === 12, 'Portland summary excludes byes and blank playoff games');
-assert(portland.byes.length === 2, 'Portland bye weeks are still stored');
+assert(portland.playoffGames.length === 0 && portland.playoffW === 0, 'Portland Week 15 bye is not a playoff game');
+assert(portland.byes.length === 2, 'Portland regular-season bye weeks are still stored');
 const baghdad = mod.summary(mod.teams.find(t => t.id === 'bag'), 2026);
 assert(baghdad.playoffGames.length === 0 && baghdad.playoffW === 0 && baghdad.w === 0 && baghdad.l === 12 && round2(baghdad.pf) === 1046.76, 'Baghdad 2026 is 0-12 and the Toilet Bowl is not a playoff win');
+const penn = mod.summary(mod.teams.find(t => t.id === 'pen'), 2026);
+assert(penn.playoffGames.length === 0 && penn.w === 4 && penn.l === 8 && round2(penn.pf) === 1321.54, 'Pennsylvania Toilet Bowl win is not a playoff win and does not change PF');
+const alabama = mod.summary(mod.teams.find(t => t.id === 'ala'), 2026);
+assert(alabama.playoffGames.length === 0 && alabama.w === 5 && alabama.l === 8 && round2(alabama.pf) === 1447.98, 'Alabama Toilet Bowl loss is not a playoff loss and does not change PF');
 const leaders = mod.mostRegularSeasonWins();
 assert(leaders.wins === 20 && leaders.names.length === 1 && leaders.names[0] === 'Tampa Torta Pounders', `most wins is Tampa with 20 (got ${leaders.wins}: ${leaders.names.join(', ')})`);
 const tied = mod.seriesRecord([
@@ -168,6 +195,20 @@ const tied = mod.seriesRecord([
 assert(tied.winsA === 1 && tied.winsB === 1 && tied.ties === 1, 'a tie is not awarded to the other franchise');
 assert(JSON.stringify(mod.seasons) === JSON.stringify([2025, 2026]), 'seasons come from the data');
 assert(mod.latestRegularWeek() === 14, 'latest completed week is 14');
+
+const lows = mod.lowlights();
+assert(lows.lowestOverall.team === 'Palestinian Cities' && lows.lowestOverall.score === 47.06 && lows.lowestOverall.week === 15 && lows.lowestOverall.kind === 'playoff', 'lowest overall score is Palestinian Cities 47.06 in the 2026 playoffs');
+assert(lows.lowestRegular.team === 'Baghdad Bombers' && lows.lowestRegular.score === 56.8 && lows.lowestRegular.week === 12 && lows.lowestRegular.season === 2026, 'lowest regular-season score is Baghdad 56.80 in 2026 Week 12');
+assert(lows.lowestPostseason.score === 47.06 && lows.lowestPostseason.opponent === "PUTNUM'S PEACOCK'S", 'lowest postseason score is the Week 15 playoff game');
+assert(lows.seasonStreak.team === 'Baghdad Bombers' && lows.seasonStreak.length === 12 && lows.seasonStreak.startSeason === 2026, 'longest single-season losing streak is Baghdad 12 in 2026');
+assert(lows.allTimeStreak.team === 'Baghdad Bombers' && lows.allTimeStreak.length === 13 && lows.allTimeStreak.crossSeason === true, 'longest all-time losing streak is Baghdad 13 across 2025-2026');
+assert(lows.worstRecord.team === 'Baghdad Bombers' && lows.worstRecord.season === 2026 && lows.worstRecord.w === 0 && lows.worstRecord.l === 12, 'worst single-season record is Baghdad 0-12 in 2026');
+assert(round2(lows.biggestRegularLoss.against - lows.biggestRegularLoss.score) === 125.7 && lows.biggestRegularLoss.team === 'Baghdad Bombers' && lows.biggestRegularLoss.opponent === 'Tampa Torta Pounders', 'biggest regular-season loss is Baghdad by 125.70 to Tampa');
+assert(round2(lows.biggestPostseasonLoss.against - lows.biggestPostseasonLoss.score) === 86.18 && lows.biggestPostseasonLoss.team === 'Palestinian Cities', 'biggest postseason loss is Palestinian Cities by 86.18');
+assert(round2(lows.lowestPf.pf) === 1046.76 && lows.lowestPf.team === 'Baghdad Bombers' && lows.lowestPf.season === 2026, 'lowest regular-season PF is Baghdad 1046.76 in 2026');
+assert(round2(lows.lowestPpg.ppg) === 87.23 && lows.lowestPpg.team === 'Baghdad Bombers', 'lowest season PPG is Baghdad 87.23 in 2026');
+assert(lows.lowestBye.team === "PUTNUM'S PEACOCK'S" && lows.lowestBye.score === 49.3, 'lowest bye score stays labeled as a bye');
+assert(lows.lowestRegular.score !== lows.lowestBye.score, 'regular-season lowest score excludes bye weeks');
 
 if (failed) {
   console.error(`\n${failed} check(s) failed`);
