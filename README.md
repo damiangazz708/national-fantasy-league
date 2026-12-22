@@ -17,8 +17,10 @@ A data-driven Next.js public-readonly fantasy football league archive.
 - Historical matchups: 70 in 2025 and a full 56-game 2026 regular season.
 - Automatic regular-season standings. Official points count head-to-head games only. Bye weeks are stored and shown, and left out of wins, losses, points for, and points per game.
 - Head-to-head comparisons, high-score records, historical team directory.
-- Records page includes all-time lowlights: lowest scores, losing streaks, worst records, blowout losses, and lowest season scoring.
-- 2025 champion and playoff archive.
+- Standings are grouped by division when a season has East and West assignments.
+- Records page shows the top 5 regular-season weekly scores, three all-time lowlights, and the lowest 5 regular-season weekly scores.
+- Teams page marks championship winners with a trophy badge.
+- Champions page is a Wall of Fame with one entry per title season.
 - 2026 championship bracket, 5th-place consolation, and Toilet Bowl. Unplayed games keep blank scores. Week 15 results are final.
 - All data in `data/league.json`.
 

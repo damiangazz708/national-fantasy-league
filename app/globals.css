@@ -50,14 +50,33 @@
 .pb-champion strong{display:block;margin-top:6px;font-size:18px;letter-spacing:-.3px;color:#122945}
 .pb-champion span{display:block;margin-top:3px;color:#6d7d90;font-size:12px}
 .pb-champion b{display:block;margin-top:8px;color:#153a61;font-size:18px;letter-spacing:-.4px}
+.pb-champion-banner{margin:0 0 18px;padding:18px 22px;border-top:4px solid #c9a227}
+.pb-champion-banner strong{font-size:22px}
+.pb-champion-banner b{font-size:22px}
+.division-standings{display:grid;gap:22px}
+.division-block h3{margin:0 0 10px;font-size:15px;letter-spacing:.2px;color:#15375d}
+.champ-trophy{display:inline-flex;align-items:center;gap:4px;margin-top:7px;color:#b8860b}
+.champ-trophy svg{width:16px;height:16px;fill:currentColor}
+.champ-trophy span{font-size:11px;font-weight:850;letter-spacing:.2px}
+.wall-of-fame{display:grid;gap:18px}
+.fame-card{display:grid;grid-template-columns:92px 1fr;gap:18px;background:white;border:1px solid #dfe5ec;border-radius:12px;box-shadow:0 2px 7px rgba(24,46,76,.035);padding:22px;border-top:4px solid #c9a227}
+.fame-year{font-size:28px;font-weight:900;color:#c82a44;letter-spacing:-.6px}
+.fame-body{display:flex;gap:18px;align-items:flex-start;min-width:0}
+.fame-portrait{width:84px;height:84px;border-radius:50%;overflow:hidden;flex:none;background:linear-gradient(150deg,#e8edf5,#cfdcec);display:grid;place-items:center;color:#25496f;font-weight:900;border:2px solid white;box-shadow:0 0 0 1px #e5eaf1}
+.fame-portrait img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block}
+.fame-copy{min-width:0}
+.fame-copy h2{margin:4px 0 2px;font-size:24px}
+.fame-manager{margin:0 0 10px;color:#38556f;font-weight:700}
+.fame-meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:12px;color:#153a61;font-weight:800;font-size:13px}
+.fame-writeup{margin:0;max-width:720px;line-height:1.6}
 .lowlights{margin-top:8px}
 .lowlight-lead{margin:0 0 16px}
-.lowlight-grid{margin-bottom:18px}
+.lowlight-grid{margin-bottom:18px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .lowlight-grid .metric b{font-size:26px}
 .lowlight-grid .metric span{line-height:1.45}
 .lowlight-table-wrap{overflow-x:auto}
 .lowlight-table td:nth-child(2),.lowlight-table th:nth-child(2),.lowlight-table td:nth-child(4),.lowlight-table th:nth-child(4){text-align:left}
-@media(max-width:650px){.lowlight-table{table-layout:auto;min-width:520px;word-break:normal}.lowlight-table td,.lowlight-table th{padding:8px 6px;white-space:nowrap}.lowlight-table td:nth-child(2),.lowlight-table td:nth-child(4){white-space:normal}}
-@media(max-width:1050px){.playoff-board{overflow:visible}.pb-heads,.pb-tree,.pb-half,.pb-path,.pb-feed{display:flex;flex-direction:column;gap:12px;min-width:0}.pb-heads{margin-bottom:8px}.pb-join{display:none}.playoff-toolbar h2{font-size:22px}}
+@media(max-width:650px){.lowlight-table{table-layout:auto;min-width:520px;word-break:normal}.lowlight-table td,.lowlight-table th{padding:8px 6px;white-space:nowrap}.lowlight-table td:nth-child(2),.lowlight-table td:nth-child(4){white-space:normal}.fame-body{flex-direction:column}.fame-copy h2{font-size:20px}.lowlight-grid{grid-template-columns:1fr}}
+@media(max-width:1050px){.playoff-board{overflow:visible}.pb-heads,.pb-tree,.pb-half,.pb-path,.pb-feed{display:flex;flex-direction:column;gap:12px;min-width:0}.pb-heads{margin-bottom:8px}.pb-join{display:none}.playoff-toolbar h2{font-size:22px}.lowlight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fame-card{grid-template-columns:1fr}}
 @media(max-width:650px){.playoff-board{padding:16px 12px 18px}.pb-name{font-size:12px}.season-switch button{min-width:64px;padding:8px 13px}}
 @media(max-width:650px){.manager-intro{flex-direction:column;gap:9px}.manager-cards,.manager-columns{grid-template-columns:1fr}.manager-toolbar input{width:100%;max-width:100%;min-width:0}.manager-filter{width:100%}.manager-filter button{flex:1}.manager-profile-card{min-height:245px}.manager-brand{gap:9px}.manager-brand img{height:47px;width:47px}.manager-brand strong{font-size:13px}.manager-brand small{font-size:8px;letter-spacing:1px}.nav a{font-size:12px;padding:12px 13px}.manager-hero{gap:16px;padding:15px;align-items:flex-start}.manager-portrait{height:76px;width:76px;font-size:23px}.manager-hero-copy h1{font-size:23px}.manager-franchise{font-size:14px}.manager-kpi{padding:14px 10px}.manager-kpi b{font-size:21px}.manager-kpi small{font-size:9px}.manager-table{font-size:11px}.manager-score-chart{height:175px;gap:2px}.manager-score-value{display:none}.manager-score-col small{font-size:7px;writing-mode:vertical-rl;height:30px}.manager-table-clip{overflow-x:visible}.manager-table{table-layout:auto}.manager-table th,.manager-table td{font-size:10px;padding:9px 3px}.manager-table th{font-size:9px}.manager-detail .panel{padding:15px}}
