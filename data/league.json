@@ -1377,8 +1377,8 @@
       "away": "Palestinian Cities",
       "homeSeed": 4,
       "awaySeed": 5,
-      "homeScore": null,
-      "awayScore": null
+      "homeScore": 133.24,
+      "awayScore": 47.06
     },
     {
       "season": 2026,
@@ -1389,8 +1389,8 @@
       "away": "Southside scratch and sniff",
       "homeSeed": 3,
       "awaySeed": 6,
-      "homeScore": null,
-      "awayScore": null
+      "homeScore": 170.96,
+      "awayScore": 133.24
     },
     {
       "season": 2026,
@@ -1398,12 +1398,12 @@
       "round": "Semifinal",
       "slot": 1,
       "home": "Portland Predators",
-      "away": null,
+      "away": "PUTNUM'S PEACOCK'S",
       "homeSeed": 1,
-      "awaySeed": null,
+      "awaySeed": 4,
       "homeLabel": "#1 Portland Predators",
-      "awayLabel": "Winner of #4/#5",
-      "matchupLabel": "Winner of #4/#5 vs #1 Portland",
+      "awayLabel": "#4 PUTNUM'S PEACOCK'S",
+      "matchupLabel": "#1 Portland vs #4 PUTNUM'S PEACOCK'S",
       "homeScore": null,
       "awayScore": null
     },
@@ -1413,12 +1413,24 @@
       "round": "Semifinal",
       "slot": 2,
       "home": "Jersey City Jigaboos",
-      "away": null,
+      "away": "Tampa Torta Pounders",
       "homeSeed": 2,
-      "awaySeed": null,
+      "awaySeed": 3,
       "homeLabel": "#2 Jersey City Jigaboos",
-      "awayLabel": "Winner of #3/#6",
-      "matchupLabel": "Winner of #3/#6 vs #2 Jersey City",
+      "awayLabel": "#3 Tampa Torta Pounders",
+      "matchupLabel": "#2 Jersey City vs #3 Tampa",
+      "homeScore": null,
+      "awayScore": null
+    },
+    {
+      "season": 2026,
+      "week": 16,
+      "round": "5th Place",
+      "slot": 3,
+      "home": "Palestinian Cities",
+      "away": "Southside scratch and sniff",
+      "homeSeed": 5,
+      "awaySeed": 6,
       "homeScore": null,
       "awayScore": null
     },
@@ -1459,8 +1471,8 @@
         {"week": 17, "round": "Championship", "name": "Championship", "kicker": "Final"}
       ],
       "byes": [
-        {"week": 15, "seed": 1, "team": "Portland Predators", "slot": 1},
-        {"week": 15, "seed": 2, "team": "Jersey City Jigaboos", "slot": 3}
+        {"week": 15, "seed": 1, "team": "Portland Predators", "slot": 1, "score": 99.08},
+        {"week": 15, "seed": 2, "team": "Jersey City Jigaboos", "slot": 3, "score": 139.8}
       ],
       "seeds": [
         {"seed": 1, "team": "Portland Predators", "bracket": "championship", "bye": true},
@@ -1485,8 +1497,8 @@
       "away": "Pennsylvania Penny Pinchers",
       "homeSeed": 7,
       "awaySeed": 8,
-      "homeScore": null,
-      "awayScore": null,
+      "homeScore": 98.28,
+      "awayScore": 98.78,
       "bye": false
     },
     {
@@ -1498,7 +1510,7 @@
       "away": null,
       "homeSeed": 9,
       "awaySeed": null,
-      "homeScore": null,
+      "homeScore": 91.28,
       "awayScore": null,
       "bye": true
     },
@@ -1507,14 +1519,27 @@
       "week": 16,
       "round": "Championship",
       "slot": 1,
-      "home": null,
+      "home": "Pennsylvania Penny Pinchers",
       "away": "Baghdad Bombers",
-      "homeSeed": null,
+      "homeSeed": 8,
       "awaySeed": 9,
-      "homeLabel": "Week 15 winner",
+      "homeLabel": "#8 Pennsylvania Penny Pinchers",
       "homeScore": null,
       "awayScore": null,
       "bye": false
+    },
+    {
+      "season": 2026,
+      "week": 16,
+      "round": "Round 2",
+      "slot": 2,
+      "home": "Alabama Windchimes",
+      "away": null,
+      "homeSeed": 7,
+      "awaySeed": null,
+      "homeScore": null,
+      "awayScore": null,
+      "bye": true
     }
   ]
 }
