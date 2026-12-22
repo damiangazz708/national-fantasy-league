@@ -115,6 +115,14 @@ export default function ManagerDirectory() {
                 <div className="manager-identity">
                   <h3>{t.manager || 'Manager to be confirmed'}</h3>
                   <p>{t.name}</p>
+                  {s.titles > 0 ? (
+                    <span className="champ-trophy" title={`${s.titles} championship${s.titles === 1 ? '' : 's'}`}>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7 4h10v2.2c0 2.7-1.7 5-4.1 5.8V15h2.2c.6 0 1 .4 1 1v1H7.9v-1c0-.6.4-1 1-1H11v-3c-2.4-.8-4.1-3.1-4.1-5.8V4zm-2.2.8H3.5c0 2.4 1.3 4.4 3.2 5.3C6.2 9.4 6 8.5 6 7.6V4.8zM20.5 4.8H19v2.8c0 .9-.2 1.8-.7 2.5 1.9-.9 3.2-2.9 3.2-5.3zM8 19h8v1.6H8V19z"/>
+                      </svg>
+                      {s.titles > 1 ? <span>×{s.titles}</span> : null}
+                    </span>
+                  ) : null}
                 </div>
               </div>
 

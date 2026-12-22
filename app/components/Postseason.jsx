@@ -102,6 +102,17 @@ export default function PostseasonView() {
         </div>
       </div>
 
+      {bracket.champion && (
+        <aside className="pb-champion pb-champion-banner">
+          <div className="eyebrow">{bracket.season} CHAMPION</div>
+          <strong>{bracket.champion.name}</strong>
+          {bracket.champion.manager ? <span>{bracket.champion.manager}</span> : null}
+          {bracket.champion.score != null && bracket.champion.runnerUpScore != null ? (
+            <b>{formatScore(bracket.champion.score)} – {formatScore(bracket.champion.runnerUpScore)}</b>
+          ) : null}
+        </aside>
+      )}
+
       <div className="playoff-board">
         <div className="pb-heads">
           <RoundHeader kicker="Round 1" name="Quarterfinals" week={bracket.weeks.quarterfinal}/>
@@ -117,16 +128,6 @@ export default function PostseasonView() {
           <div className="pb-join pb-join-final" aria-hidden="true"/>
           <div className="pb-final">
             <MatchCard match={bracket.championship} featured/>
-            {bracket.champion && (
-              <aside className="pb-champion">
-                <div className="eyebrow">{bracket.season} CHAMPION</div>
-                <strong>{bracket.champion.name}</strong>
-                {bracket.champion.manager ? <span>{bracket.champion.manager}</span> : null}
-                {bracket.champion.score != null && bracket.champion.runnerUpScore != null ? (
-                  <b>{formatScore(bracket.champion.score)} – {formatScore(bracket.champion.runnerUpScore)}</b>
-                ) : null}
-              </aside>
-            )}
           </div>
         </div>
       </div>
