@@ -10,29 +10,26 @@
 .season-switch button{border:1px solid #d5deea;background:#fff;color:#15375d;border-radius:999px;padding:8px 16px;font-weight:800;min-width:74px}
 .season-switch button:hover{border-color:#15375d}
 .season-switch button.active{background:#15375d;border-color:#15375d;color:#fff}
-.playoff-board{display:grid;grid-template-columns:minmax(240px,1.1fr) 34px minmax(240px,1.1fr) 34px minmax(250px,1.15fr);grid-template-rows:auto 1fr;column-gap:0;row-gap:14px;background:#fff;border:1px solid #dfe5ec;border-radius:12px;box-shadow:0 2px 7px rgba(24,46,76,.035);padding:22px 18px 24px;overflow-x:auto}
-.pb-round{display:contents}
+.playoff-board{background:#fff;border:1px solid #dfe5ec;border-radius:12px;box-shadow:0 2px 7px rgba(24,46,76,.035);padding:22px 18px 24px;overflow-x:auto}
+.pb-heads{display:grid;grid-template-columns:minmax(240px,1fr) 34px minmax(240px,1fr) 34px minmax(250px,1.2fr);margin-bottom:16px}
+.pb-heads .pb-round-head:nth-child(1){grid-column:1}
+.pb-heads .pb-round-head:nth-child(2){grid-column:3}
+.pb-heads .pb-round-head:nth-child(3){grid-column:5}
 .pb-round-head{display:flex;flex-direction:column;gap:2px;min-width:0}
 .pb-round-head span{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#bb2942;font-weight:850}
 .pb-round-head strong{font-size:20px;letter-spacing:-.4px;color:#122945}
 .pb-round-head small{color:#6d7d90;font-size:12px;font-weight:750}
-.qf .pb-round-head{grid-column:1;grid-row:1}
-.sf .pb-round-head{grid-column:3;grid-row:1}
-.final .pb-round-head{grid-column:5;grid-row:1}
-.pb-round-body{min-width:0}
-.qf .pb-round-body{grid-column:1;grid-row:2;display:grid;grid-template-rows:repeat(4,minmax(86px,auto));gap:12px;align-content:stretch}
-.sf .pb-round-body{grid-column:3;grid-row:2;display:grid;grid-template-rows:1fr 1fr;gap:12px}
-.final .pb-round-body{grid-column:5;grid-row:2;display:flex;flex-direction:column;justify-content:center;gap:16px}
-.pb-join{grid-row:2;position:relative;min-height:100%}
-.pb-join.to-semi{grid-column:2;display:grid;grid-template-rows:1fr 1fr}
-.pb-join.to-final{grid-column:4}
-.pb-join span{position:relative;display:block}
-.pb-join.to-semi span::before,.pb-join.to-final::before{content:"";position:absolute;left:0;width:50%;border-right:2px solid #c5d0dc;border-top:2px solid #c5d0dc;border-bottom:2px solid #c5d0dc}
-.pb-join.to-semi span::after,.pb-join.to-final::after{content:"";position:absolute;left:50%;right:0;border-top:2px solid #c5d0dc}
-.pb-join.to-semi span::before{top:22%;bottom:22%}
-.pb-join.to-semi span::after{top:50%}
-.pb-join.to-final::before{top:24%;bottom:24%}
-.pb-join.to-final::after{top:50%}
+.pb-tree{display:grid;grid-template-columns:minmax(240px,1fr) 34px minmax(240px,1fr) 34px minmax(250px,1.2fr);align-items:stretch;min-width:860px}
+.pb-path{grid-column:1 / 4;display:grid;grid-template-rows:1fr 1fr;gap:18px}
+.pb-join-final{grid-column:4}
+.pb-final{grid-column:5}
+.pb-half{display:grid;grid-template-columns:minmax(240px,1fr) 34px minmax(240px,1fr);align-items:stretch}
+.pb-feed{display:grid;grid-template-rows:1fr 1fr;gap:12px;align-items:center}
+.pb-advance,.pb-final{display:flex;flex-direction:column;justify-content:center;gap:16px}
+.pb-join{position:relative;min-height:100%}
+.pb-join::before{content:"";position:absolute;left:0;width:50%;top:25%;bottom:25%;border-top:2px solid #c5d0dc;border-bottom:2px solid #c5d0dc;border-right:2px solid #c5d0dc}
+.pb-join::after{content:"";position:absolute;left:50%;right:0;top:50%;border-top:2px solid #c5d0dc}
+.pb-join-final::before{top:25%;bottom:25%}
 .pb-match{background:#fff;border:1px solid #d7e0ea;border-radius:8px;overflow:hidden;align-self:center}
 .pb-match.featured{border-color:#c5d3e4;box-shadow:0 4px 14px rgba(21,55,93,.06)}
 .pb-bye{border-style:dashed;background:#f8fafc}
@@ -61,6 +58,6 @@
 .lowlight-table-wrap{overflow-x:auto}
 .lowlight-table td:nth-child(2),.lowlight-table th:nth-child(2),.lowlight-table td:nth-child(4),.lowlight-table th:nth-child(4){text-align:left}
 @media(max-width:650px){.lowlight-table{table-layout:auto;min-width:520px;word-break:normal}.lowlight-table td,.lowlight-table th{padding:8px 6px;white-space:nowrap}.lowlight-table td:nth-child(2),.lowlight-table td:nth-child(4){white-space:normal}}
-@media(max-width:1050px){.playoff-board{grid-template-columns:1fr;overflow:visible}.pb-join{display:none}.qf .pb-round-head,.sf .pb-round-head,.final .pb-round-head,.qf .pb-round-body,.sf .pb-round-body,.final .pb-round-body{grid-column:1}.qf .pb-round-head{grid-row:1}.qf .pb-round-body{grid-row:2}.sf .pb-round-head{grid-row:3}.sf .pb-round-body{grid-row:4}.final .pb-round-head{grid-row:5}.final .pb-round-body{grid-row:6}.qf .pb-round-body,.sf .pb-round-body{grid-template-rows:none;grid-auto-rows:auto}.playoff-toolbar h2{font-size:22px}}
+@media(max-width:1050px){.playoff-board{overflow:visible}.pb-heads,.pb-tree,.pb-half,.pb-path,.pb-feed{display:flex;flex-direction:column;gap:12px;min-width:0}.pb-heads{margin-bottom:8px}.pb-join{display:none}.playoff-toolbar h2{font-size:22px}}
 @media(max-width:650px){.playoff-board{padding:16px 12px 18px}.pb-name{font-size:12px}.season-switch button{min-width:64px;padding:8px 13px}}
 @media(max-width:650px){.manager-intro{flex-direction:column;gap:9px}.manager-cards,.manager-columns{grid-template-columns:1fr}.manager-toolbar input{width:100%;max-width:100%;min-width:0}.manager-filter{width:100%}.manager-filter button{flex:1}.manager-profile-card{min-height:245px}.manager-brand{gap:9px}.manager-brand img{height:47px;width:47px}.manager-brand strong{font-size:13px}.manager-brand small{font-size:8px;letter-spacing:1px}.nav a{font-size:12px;padding:12px 13px}.manager-hero{gap:16px;padding:15px;align-items:flex-start}.manager-portrait{height:76px;width:76px;font-size:23px}.manager-hero-copy h1{font-size:23px}.manager-franchise{font-size:14px}.manager-kpi{padding:14px 10px}.manager-kpi b{font-size:21px}.manager-kpi small{font-size:9px}.manager-table{font-size:11px}.manager-score-chart{height:175px;gap:2px}.manager-score-value{display:none}.manager-score-col small{font-size:7px;writing-mode:vertical-rl;height:30px}.manager-table-clip{overflow-x:visible}.manager-table{table-layout:auto}.manager-table th,.manager-table td{font-size:10px;padding:9px 3px}.manager-table th{font-size:9px}.manager-detail .panel{padding:15px}}

@@ -55,8 +55,19 @@ function RoundHeader({kicker, name, week}) {
   );
 }
 
-function Join({variant}) {
-  return <div className={'pb-join ' + variant} aria-hidden="true"><span/><span/></div>;
+function BracketHalf({bye, quarterfinal, semifinal}) {
+  return (
+    <div className="pb-half">
+      <div className="pb-feed">
+        <ByeCard bye={bye}/>
+        <MatchCard match={quarterfinal}/>
+      </div>
+      <div className="pb-join" aria-hidden="true"/>
+      <div className="pb-advance">
+        <MatchCard match={semifinal}/>
+      </div>
+    </div>
+  );
 }
 
 export default function PostseasonView() {
@@ -65,6 +76,8 @@ export default function PostseasonView() {
   const bracket = season != null ? buildPlayoffBracket(season) : null;
 
   if (!bracket) return <p>No playoff bracket is on file yet.</p>;
+
+  const [bye1, qfTop, bye2, qfBottom] = bracket.quarterfinals;
 
   return (
     <section className="playoff-page">
@@ -90,30 +103,19 @@ export default function PostseasonView() {
       </div>
 
       <div className="playoff-board">
-        <div className="pb-round qf">
+        <div className="pb-heads">
           <RoundHeader kicker="Round 1" name="Quarterfinals" week={bracket.weeks.quarterfinal}/>
-          <div className="pb-round-body">
-            {bracket.quarterfinals.map((slot, index) => slot.kind === 'bye'
-              ? <ByeCard key={`bye-${slot.seed}-${index}`} bye={slot}/>
-              : <MatchCard key={`qf-${index}`} match={slot}/>
-            )}
-          </div>
-        </div>
-
-        <Join variant="to-semi"/>
-
-        <div className="pb-round sf">
           <RoundHeader kicker="Round 2" name="Semifinals" week={bracket.weeks.semifinal}/>
-          <div className="pb-round-body">
-            {bracket.semifinals.map((match, index) => <MatchCard key={`sf-${index}`} match={match}/>)}
-          </div>
+          <RoundHeader kicker="Final" name="Championship" week={bracket.weeks.championship}/>
         </div>
 
-        <Join variant="to-final"/>
-
-        <div className="pb-round final">
-          <RoundHeader kicker="Final" name="Championship" week={bracket.weeks.championship}/>
-          <div className="pb-round-body">
+        <div className="pb-tree">
+          <div className="pb-path">
+            <BracketHalf bye={bye1} quarterfinal={qfTop} semifinal={bracket.semifinals[0]}/>
+            <BracketHalf bye={bye2} quarterfinal={qfBottom} semifinal={bracket.semifinals[1]}/>
+          </div>
+          <div className="pb-join pb-join-final" aria-hidden="true"/>
+          <div className="pb-final">
             <MatchCard match={bracket.championship} featured/>
             {bracket.champion && (
               <aside className="pb-champion">
