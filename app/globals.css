@@ -53,6 +53,9 @@
 .pb-champion-banner{margin:0 0 18px;padding:18px 22px;border-top:4px solid #c9a227}
 .pb-champion-banner strong{font-size:22px}
 .pb-champion-banner b{font-size:22px}
+.pb-toilet-winner{margin:18px 0;border-top:4px solid #8a6a32}
+.postseason-slate{margin-top:18px}
+.postseason-slate .footnote{margin:0 0 14px}
 .division-standings{display:grid;gap:22px}
 .division-block h3{margin:0 0 10px;font-size:15px;letter-spacing:.2px;color:#15375d}
 .champ-trophy{display:inline-flex;align-items:center;gap:4px;margin-top:7px;color:#b8860b}
