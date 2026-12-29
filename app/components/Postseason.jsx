@@ -1,49 +1,6 @@
 'use client';
 import {useMemo, useState} from 'react';
-import league from '../../data/league.json';
-import {buildPlayoffBracket, formatScore, isScoredGame, playoffSeasons} from '../../lib/playoffBracket';
-import {isChampionshipPathGame} from '../../lib/managerStats';
-
-function slateFor(season) {
-  const playoffs = (league.playoffs || [])
-    .filter(game => game.season === season && game.week != null && !isChampionshipPathGame(game))
-    .map(game => ({...game, source: 'consolation'}));
-  const toilet = (league.toiletBowl || [])
-    .filter(game => game.season === season)
-    .map(game => ({...game, source: 'toilet'}));
-  return [...playoffs, ...toilet].sort((a, b) => (a.week || 0) - (b.week || 0) || (a.slot ?? 99) - (b.slot ?? 99));
-}
-
-function extraLabel(game) {
-  if (game.source === 'toilet') return game.bye ? 'TOILET BOWL BYE' : 'TOILET BOWL';
-  return String(game.round || 'CONSOLATION').toUpperCase();
-}
-
-function ExtraCard({game}) {
-  if (game.bye) {
-    return (
-      <article className="game">
-        <small>{game.season} · WEEK {game.week} · {extraLabel(game)}</small>
-        <div className="game-row game-winner">
-          <span>{game.homeSeed ? `#${game.homeSeed} ` : ''}{game.home}</span>
-          <b>{game.homeScore != null ? formatScore(game.homeScore) : 'BYE'}</b>
-        </div>
-      </article>
-    );
-  }
-  const scored = isScoredGame(game);
-  return (
-    <article className="game">
-      <small>{game.season} · WEEK {game.week} · {extraLabel(game)} · {scored ? 'FINAL' : 'TBD'}</small>
-      {[[game.home, game.homeSeed, game.homeScore, scored && game.homeScore > game.awayScore], [game.away, game.awaySeed, game.awayScore, scored && game.awayScore > game.homeScore]].map(([name, seed, score, winner], index) => (
-        <div className={'game-row ' + (winner ? 'game-winner' : '')} key={index}>
-          <span>{seed ? `#${seed} ` : ''}{name}</span>
-          <b className={scored ? '' : 'tbd'}>{scored ? formatScore(score) : 'TBD'}</b>
-        </div>
-      ))}
-    </article>
-  );
-}
+import {buildPlayoffBracket, formatScore, playoffSeasons} from '../../lib/playoffBracket';
 
 function seedLabel(seed) {
   return seed != null ? `#${seed}` : '';
@@ -117,13 +74,10 @@ export default function PostseasonView() {
   const seasons = useMemo(() => playoffSeasons(), []);
   const [season, setSeason] = useState(seasons[0] ?? null);
   const bracket = season != null ? buildPlayoffBracket(season) : null;
-  const extras = season != null ? slateFor(season) : [];
-  const toiletWinner = (league.postseason || []).find(entry => entry.season === season)?.toiletBowlWinner || null;
 
   if (!bracket) return <p>No playoff bracket is on file yet.</p>;
 
   const [bye1, qfTop, bye2, qfBottom] = bracket.quarterfinals;
-  const extraWeeks = [...new Set(extras.map(game => game.week).filter(Boolean))];
 
   return (
     <section className="playoff-page">
@@ -177,29 +131,6 @@ export default function PostseasonView() {
           </div>
         </div>
       </div>
-
-      {toiletWinner && (
-        <aside className="pb-champion pb-toilet-winner">
-          <div className="eyebrow">{bracket.season} TOILET BOWL WINNER</div>
-          <strong>{toiletWinner.team}</strong>
-          <span>{toiletWinner.prize || 'No. 1 overall pick'}</span>
-          {toiletWinner.winnerScore != null && toiletWinner.runnerUpScore != null ? (
-            <b>{formatScore(toiletWinner.winnerScore)} – {formatScore(toiletWinner.runnerUpScore)}</b>
-          ) : null}
-        </aside>
-      )}
-
-      {extraWeeks.map(week => (
-        <section className="panel postseason-slate" key={week}>
-          <div className="panel-heading">
-            <h2>Week {week} consolation and Toilet Bowl</h2>
-          </div>
-          <p className="footnote">These games stay out of the championship bracket, playoff records, and regular-season standings.</p>
-          <div className="game-grid">
-            {extras.filter(game => game.week === week).map((game, index) => <ExtraCard game={game} key={`${game.round}-${game.home}-${index}`}/>)}
-          </div>
-        </section>
-      ))}
     </section>
   );
 }
